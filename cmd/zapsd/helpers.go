@@ -9,6 +9,8 @@ import (
 	"github.com/JUSTINS88/zaps/internal/web"
 )
 
+type envelope map[string]any
+
 var previewTmpl = template.Must(template.ParseFS(web.Assets, "preview.html"))
 
 func RespondWithPreview(w http.ResponseWriter, slug, originalLink string) {
@@ -26,22 +28,20 @@ func RespondWithPreview(w http.ResponseWriter, slug, originalLink string) {
 	}
 }
 
-func RespondWithError(w http.ResponseWriter, code int, message string) {
-	RespondWithJSON(w, code, struct {
-		Error string `json:"error"`
-	}{Error: message})
-}
-
-func RespondWithJSON(w http.ResponseWriter, code int, payload interface{}) {
-	w.Header().Set("Content-Type", "application/json")
-
-	msg, err := json.Marshal(payload)
+func (app *Application) WriteJSON(w http.ResponseWriter, code int, message envelope, headers http.Header) error {
+	msg, err := json.Marshal(message)
 	if err != nil {
-		w.WriteHeader(http.StatusInternalServerError)
-		log.Printf("Error marshaling json: %v", err)
-		return
+		return err
 	}
 
+	msg = append(msg, '\n')
+
+	for key, val := range headers {
+		w.Header()[key] = val
+	}
+
+	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(code)
 	w.Write(msg)
+	return nil
 }

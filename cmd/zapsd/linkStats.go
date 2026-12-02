@@ -1,34 +1,30 @@
 package main
 
 import (
-	"database/sql"
 	"errors"
 	"net/http"
-	"time"
+
+	"github.com/JUSTINS88/zaps/internal/link"
 )
 
 func (app *Application) GetLinksStats(w http.ResponseWriter, r *http.Request) {
 	slug := r.PathValue("slug")
-	clicks, err := app.db.GetNumberOfClicks(r.Context(), slug)
+	clicks, err := app.links.LinksStats(r.Context(), slug)
 	if err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			RespondWithError(w, http.StatusNotFound, "Slug not found")
+		if errors.Is(err, link.ErrSlugNotFound) {
+			app.notFoundResponse(w, r, "Slug not found")
 			return
 		}
-		app.logger.Error("Internal server error", "slug", slug, "error", err.Error())
-		RespondWithError(w, http.StatusInternalServerError, "Server error")
+		app.serverErrorResponse(w, r, err)
 		return
 	}
 
-	RespondWithJSON(w, http.StatusOK, struct {
-		OriginalLink string    `json:"original_link"`
-		Slug         string    `json:"slug"`
-		Clicks       int       `json:"clicks"`
-		CreatedAt    time.Time `json:"created_at"`
-	}{
-		OriginalLink: clicks.OriginalLink,
-		Slug:         clicks.Slug,
-		Clicks:       int(clicks.Clicks),
-		CreatedAt:    clicks.CreatedAt,
-	})
+	if err := app.WriteJSON(w, http.StatusOK, envelope{
+		"original_link": clicks.OriginalLink,
+		"slug":          clicks.Slug,
+		"clicks":        int(clicks.Clicks),
+		"created_at":    clicks.CreatedAt,
+	}, nil); err != nil {
+		app.serverErrorResponse(w, r, err)
+	}
 }

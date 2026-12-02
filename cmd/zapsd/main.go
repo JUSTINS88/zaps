@@ -8,12 +8,13 @@ import (
 	"os"
 	"time"
 
+	"github.com/JUSTINS88/zaps/internal/link"
 	"github.com/JUSTINS88/zaps/internal/store"
 	"github.com/joho/godotenv"
 	_ "github.com/lib/pq"
 )
 
-const version = "1.0.0"
+const version = "v1.1.0"
 
 type config struct {
 	port     string
@@ -28,8 +29,7 @@ type dbConfig struct {
 type Application struct {
 	config config
 	logger *slog.Logger
-	db     *store.Queries
-	cache  *LinkCache
+	links  *link.Service
 }
 
 func main() {
@@ -70,8 +70,7 @@ func Serve() {
 			},
 		},
 		logger: slog.New(slog.NewTextHandler(os.Stdout, nil)),
-		db:     store.New(dbConn),
-		cache:  NewLinkCache(),
+		links:  link.NewService(store.New(dbConn), link.NewLinkCache(), slog.New(slog.NewTextHandler(os.Stdout, nil))),
 	}
 
 	srv := &http.Server{
