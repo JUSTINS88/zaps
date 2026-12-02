@@ -440,7 +440,7 @@
         </main>
 
         <footer>
-            <span>v1.0.0</span>
+            <span>v1.0.0<span id="totalLinksCount"></span></span>
             <span>built by <a href="https://justinsep.me" target="_blank">Justin Sepvian</a></span>
         </footer>
     </div>
@@ -459,6 +459,27 @@
             }
             return `web-${Math.random().toString(36).slice(2)}-${Date.now()}`;
         }
+
+        let totalLinks = null;
+
+        function renderTotalLinks() {
+            if (totalLinks === null) return;
+            document.getElementById('totalLinksCount').textContent = ` · ${totalLinks.toLocaleString()} links zapped`;
+        }
+
+        async function loadTotalLinks() {
+            try {
+                const res = await fetch('/api/links/count');
+                if (!res.ok) return;
+                const data = await res.json();
+                if (typeof data.total_links === 'number') {
+                    totalLinks = data.total_links;
+                    renderTotalLinks();
+                }
+            } catch (_) {}
+        }
+
+        loadTotalLinks();
 
         document.getElementById('webForm').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -495,6 +516,10 @@
           </span>
         `;
                 form.reset();
+                if (totalLinks !== null) {
+                    totalLinks += 1;
+                    renderTotalLinks();
+                }
             } catch (err) {
                 resBox.style.color = '#f87171';
                 resBox.innerHTML = `<span>✗ ${err.message}</span>`;
