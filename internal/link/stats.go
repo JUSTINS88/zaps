@@ -19,3 +19,12 @@ func (s *Service) LinksStats(ctx context.Context, slug string) (store.GetNumberO
 	}
 	return clicks, nil
 }
+
+func (s *Service) LinksCount(ctx context.Context) (int64, error) {
+	count, err := s.db.CountLinks(ctx)
+	if err != nil {
+		s.logger.Error("Failed to count links", "error", err)
+		return 0, errors.New("Internal Server Error")
+	}
+	return count, nil
+}
