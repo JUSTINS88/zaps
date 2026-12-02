@@ -18,7 +18,7 @@ func (app *Application) Routes() http.Handler {
 	})
 	mux.HandleFunc("POST /api/links", app.CreateNewLink)
 	mux.HandleFunc("GET /api/links/{slug}/stats", app.GetLinksStats)
-	mux.HandleFunc("GET /{slug}", app.GetTermurlLink)
+	mux.HandleFunc("GET /{slug}", app.GetLink)
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Host == "s.justinsep.me" {
