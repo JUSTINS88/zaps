@@ -85,7 +85,37 @@
         .subtitle {
             color: var(--muted);
             font-size: 0.95rem;
+            margin-bottom: 1rem;
+        }
+
+        .live-counter {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+            padding: 1.25rem 1rem;
             margin-bottom: 2rem;
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .live-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2.25rem;
+            font-weight: 600;
+            color: var(--green);
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+        }
+
+        .live-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
         }
 
         /* Quick Web Shortener Form */
@@ -380,6 +410,10 @@
                 <button type="submit" class="submit" id="submitBtn">zaps</button>
             </form>
             <div class="result-row" id="result"></div>
+            <div class="live-counter" id="totalLinksBadge" style="display:none;">
+                <span class="live-number" id="totalLinksCount">0</span>
+                <span class="live-label">links created</span>
+            </div>
 
             <hr class="divider" />
 
@@ -440,7 +474,7 @@
         </main>
 
         <footer>
-            <span>v1.0.0<span id="totalLinksCount"></span></span>
+            <span>v1.0.0</span>
             <span>built by <a href="https://justinsep.me" target="_blank">Justin Sepvian</a></span>
         </footer>
     </div>
@@ -464,7 +498,8 @@
 
         function renderTotalLinks() {
             if (totalLinks === null) return;
-            document.getElementById('totalLinksCount').textContent = ` · ${totalLinks.toLocaleString()} links zapped`;
+            document.getElementById('totalLinksCount').textContent = totalLinks.toLocaleString();
+            document.getElementById('totalLinksBadge').style.display = 'flex';
         }
 
         async function loadTotalLinks() {
