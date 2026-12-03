@@ -25,17 +25,18 @@ func (app *Application) Routes() http.Handler {
 	mux.HandleFunc("GET /register", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFileFS(w, r, web.Assets, "register.html")
 	})
-	mux.HandleFunc("GET /profile", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFileFS(w, r, web.Assets, "profile.html")
+	mux.HandleFunc("GET /dashboard", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFileFS(w, r, web.Assets, "dashboard.html")
 	})
 
 	mux.Handle("POST /api/links", optionalAuth(http.HandlerFunc(app.CreateNewLink)))
-	mux.HandleFunc("GET /api/links/{slug}/stats", app.GetLinksStats)
+	mux.Handle("GET /api/links/{slug}/stats", optionalAuth(http.HandlerFunc(app.GetLinksStats)))
 	mux.HandleFunc("GET /api/links/count", app.GetLinksCount)
 	mux.HandleFunc("GET /{slug}", app.GetLink)
 	mux.HandleFunc("POST /register", app.RegisterHandler)
 	mux.HandleFunc("POST /login", app.LoginHandler)
 	mux.Handle("POST /api/key", requiredAuth(http.HandlerFunc(app.SetUserAPIKey)))
+	mux.Handle("GET /dashboard/history", requiredAuth(http.HandlerFunc(app.GetUserLinksHistory)))
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Host == "s.justinsep.me" {

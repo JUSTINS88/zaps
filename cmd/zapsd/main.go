@@ -8,6 +8,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/JUSTINS88/zaps/internal/analytics"
 	"github.com/JUSTINS88/zaps/internal/auth"
 	"github.com/JUSTINS88/zaps/internal/link"
 	"github.com/JUSTINS88/zaps/internal/store"
@@ -29,10 +30,11 @@ type dbConfig struct {
 }
 
 type Application struct {
-	config      config
-	logger      *slog.Logger
-	links       *link.Service
-	authService *auth.Service
+	config           config
+	logger           *slog.Logger
+	links            *link.Service
+	authService      *auth.Service
+	analyticsService *analytics.Service
 }
 
 func main() {
@@ -64,7 +66,8 @@ func Serve() {
 	}
 
 	jwtKey := os.Getenv("JWT_SECRET_KEY")
-
+	queries := store.New(dbConn)
+	logg := slog.New(slog.NewTextHandler(os.Stdout, nil))
 	// App Config
 	app := &Application{
 		config: config{
@@ -75,9 +78,10 @@ func Serve() {
 			},
 			jwtSecretKey: jwtKey,
 		},
-		logger:      slog.New(slog.NewTextHandler(os.Stdout, nil)),
-		links:       link.NewService(store.New(dbConn), link.NewLinkCache(), slog.New(slog.NewTextHandler(os.Stdout, nil))),
-		authService: auth.NewService(store.New(dbConn), slog.New(slog.NewTextHandler(os.Stdout, nil))),
+		logger:           logg,
+		links:            link.NewService(queries, link.NewLinkCache(), logg),
+		authService:      auth.NewService(queries, logg),
+		analyticsService: analytics.NewService(queries, logg),
 	}
 
 	srv := &http.Server{
