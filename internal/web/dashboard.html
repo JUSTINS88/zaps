@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Profile — zaps</title>
+    <title>Dashboard — zaps</title>
     <link rel="icon" href="/zaps-mark.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -173,6 +173,81 @@
             margin-top: 0.85rem;
             min-height: 1.2rem;
         }
+
+        .history-list {
+            margin-top: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .history-item {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 0.75rem 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .history-main {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .history-slug {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .history-slug:hover {
+            color: var(--accent);
+        }
+
+        .history-url {
+            font-size: 0.78rem;
+            color: var(--muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 0.15rem;
+        }
+
+        .history-meta {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .clicks-badge {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--green);
+            padding: 0.2rem 0.45rem;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+        }
+
+        .sort-group {
+            display: flex;
+            gap: 0.4rem;
+        }
+
+        .btn-sm {
+            padding: 0.3rem 0.65rem;
+            font-size: 0.75rem;
+        }
+
+        .btn-active {
+            border-color: var(--text);
+            color: var(--text);
+        }
     </style>
 </head>
 
@@ -195,8 +270,23 @@
         </header>
 
         <main>
-            <h1>Profile</h1>
-            <p class="subtitle">Manage your CLI API key and account settings.</p>
+            <h1>Dashboard</h1>
+            <p class="subtitle">Manage your shortened links and CLI API key.</p>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <div class="card-title">Link History</div>
+                        <div class="card-desc">Links created while signed in via web or CLI.</div>
+                    </div>
+                    <div class="sort-group">
+                        <button type="button" class="btn btn-outline btn-sm btn-active" id="sortNewestBtn">newest</button>
+                        <button type="button" class="btn btn-outline btn-sm" id="sortClicksBtn">most clicks</button>
+                    </div>
+                </div>
+                <div class="status-msg" id="historyStatus">loading...</div>
+                <div class="history-list" id="historyList"></div>
+            </div>
 
             <div class="card">
                 <div class="card-header">
@@ -274,6 +364,80 @@
             this.textContent = 'copied';
             setTimeout(() => this.textContent = original, 1500);
         });
+
+        async function loadHistory(byClicks = false) {
+            const statusEl = document.getElementById('historyStatus');
+            const listEl = document.getElementById('historyList');
+            const newestBtn = document.getElementById('sortNewestBtn');
+            const clicksBtn = document.getElementById('sortClicksBtn');
+
+            newestBtn.classList.toggle('btn-active', !byClicks);
+            clicksBtn.classList.toggle('btn-active', byClicks);
+
+            statusEl.style.display = 'block';
+            statusEl.style.color = '#888888';
+            statusEl.textContent = 'loading...';
+            listEl.innerHTML = '';
+
+            try {
+                const url = byClicks ? '/dashboard/history?clicks=1' : '/dashboard/history';
+                const res = await fetch(url, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+
+                if (res.status === 401) {
+                    localStorage.removeItem('zaps_access_token');
+                    window.location.href = '/login';
+                    return;
+                }
+
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Failed to load history');
+
+                const items = data.user_history || [];
+                if (items.length === 0) {
+                    statusEl.textContent = 'No links created yet.';
+                    return;
+                }
+
+                statusEl.style.display = 'none';
+                items.forEach((item) => {
+                    const slug = item.slug ?? item.Slug ?? '';
+                    const original = item.original_link ?? item.OriginalLink ?? '';
+                    const clicks = item.clicks ?? item.Clicks ?? 0;
+                    const shortUrl = `${window.location.origin}/${slug}`;
+
+                    const row = document.createElement('div');
+                    row.className = 'history-item';
+                    row.innerHTML = `
+                        <div class="history-main">
+                            <a href="/${encodeURIComponent(slug)}" target="_blank" class="history-slug">/${slug}</a>
+                            <div class="history-url" title="${original}">${original}</div>
+                        </div>
+                        <div class="history-meta">
+                            <span class="clicks-badge">${clicks} clicks</span>
+                            <a href="/stats?slug=${encodeURIComponent(slug)}" class="btn btn-outline btn-sm" style="text-decoration:none;">stats</a>
+                            <button type="button" class="btn btn-outline btn-sm copy-row-btn">copy</button>
+                        </div>
+                    `;
+                    row.querySelector('.copy-row-btn').addEventListener('click', function () {
+                        navigator.clipboard.writeText(shortUrl);
+                        const orig = this.textContent;
+                        this.textContent = 'copied';
+                        setTimeout(() => this.textContent = orig, 1500);
+                    });
+                    listEl.appendChild(row);
+                });
+            } catch (err) {
+                statusEl.style.color = '#f87171';
+                statusEl.textContent = `✗ ${err.message}`;
+            }
+        }
+
+        document.getElementById('sortNewestBtn').addEventListener('click', () => loadHistory(false));
+        document.getElementById('sortClicksBtn').addEventListener('click', () => loadHistory(true));
+
+        loadHistory(false);
     </script>
 </body>
 

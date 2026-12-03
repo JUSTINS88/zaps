@@ -8,12 +8,20 @@ package store
 import (
 	"context"
 	"time"
+
+	"github.com/google/uuid"
 )
 
 const getNumberOfClicks = `-- name: GetNumberOfClicks :one
 SELECT original_link, slug, clicks, created_at FROM links
 WHERE slug = $1
+AND (user_id = $2 OR user_id IS NULL)
 `
+
+type GetNumberOfClicksParams struct {
+	Slug   string
+	UserID uuid.NullUUID
+}
 
 type GetNumberOfClicksRow struct {
 	OriginalLink string
@@ -22,8 +30,8 @@ type GetNumberOfClicksRow struct {
 	CreatedAt    time.Time
 }
 
-func (q *Queries) GetNumberOfClicks(ctx context.Context, slug string) (GetNumberOfClicksRow, error) {
-	row := q.db.QueryRowContext(ctx, getNumberOfClicks, slug)
+func (q *Queries) GetNumberOfClicks(ctx context.Context, arg GetNumberOfClicksParams) (GetNumberOfClicksRow, error) {
+	row := q.db.QueryRowContext(ctx, getNumberOfClicks, arg.Slug, arg.UserID)
 	var i GetNumberOfClicksRow
 	err := row.Scan(
 		&i.OriginalLink,

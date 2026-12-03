@@ -6,10 +6,14 @@ import (
 	"errors"
 
 	"github.com/JUSTINS88/zaps/internal/store"
+	"github.com/google/uuid"
 )
 
-func (s *Service) LinksStats(ctx context.Context, slug string) (store.GetNumberOfClicksRow, error) {
-	clicks, err := s.db.GetNumberOfClicks(ctx, slug)
+func (s *Service) LinksStats(ctx context.Context, slug string, userID uuid.NullUUID) (store.GetNumberOfClicksRow, error) {
+	clicks, err := s.db.GetNumberOfClicks(ctx, store.GetNumberOfClicksParams{
+		Slug:   slug,
+		UserID: userID,
+	})
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return store.GetNumberOfClicksRow{}, ErrSlugNotFound

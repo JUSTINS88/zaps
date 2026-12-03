@@ -241,7 +241,12 @@
             statsCard.classList.remove('visible');
 
             try {
-                const res = await fetch(`/api/links/${encodeURIComponent(slug)}/stats`);
+                const headers = {};
+                const token = localStorage.getItem('zaps_access_token');
+                if (token) {
+                    headers['Authorization'] = `Bearer ${token}`;
+                }
+                const res = await fetch(`/api/links/${encodeURIComponent(slug)}/stats`, { headers });
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || 'Slug not found');
 
