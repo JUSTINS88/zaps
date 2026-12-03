@@ -46,3 +46,7 @@ func (app *Application) rateLimitExceededResponse(w http.ResponseWriter, r *http
 func (app *Application) badRequestResponse(w http.ResponseWriter, r *http.Request, messages string) {
 	app.errResponse(w, r, http.StatusBadRequest, messages)
 }
+
+func (app *Application) unauthorizedResponse(w http.ResponseWriter, r *http.Request) {
+	app.errResponse(w, r, http.StatusUnauthorized, "Invalid authentication credentials.")
+}

@@ -422,8 +422,9 @@
             </div>
             <nav>
                 <a href="/stats">stats</a>
-                <a href="https://github.com/JUSTINS88/zaps" target="_blank">github</a>
-                <a href="https://justinsep.me/blog" target="_blank">blog</a>
+                <a href="/login" id="loginNav">login</a>
+                <a href="/profile" id="profileNav" style="display:none;">profile</a>
+                <a href="#" id="logoutNav" style="display:none;">logout</a>
             </nav>
         </header>
 
@@ -487,28 +488,30 @@
 
             <div class="features">
                 <div class="feature">
-                    <h3>Zero-Friction Auth</h3>
-                    <p>Generates a local <code>~/.zaps.json</code> machine key automatically on first CLI run.</p>
+                    <h3>Custom Slugs &amp; QR Codes</h3>
+                    <p>Pass <code>-s</code> / <code>--slug</code> for readable aliases, <code>-q</code> to print a QR code
+                        in your terminal, or <code>-S</code> to save it as PNG.</p>
                 </div>
                 <div class="feature">
-                    <h3>Custom &amp; Random Slugs</h3>
-                    <p>Pass <code>-s</code> / <code>--slug</code> for readable aliases or let the server generate a
-                        short hash.</p>
+                    <h3>Live Click Analytics</h3>
+                    <p>Track clicks on every shortened link in real time and inspect destination details on the
+                        <code>/stats</code> page.</p>
                 </div>
                 <div class="feature">
-                    <h3>Single Binary</h3>
-                    <p>Bundles both the CLI client and the <code>serve</code> HTTP daemon in one Go binary.</p>
+                    <h3>Optional Accounts</h3>
+                    <p>Shorten links anonymously right away, or sign in with JWT-backed accounts to associate links
+                        with your profile.</p>
                 </div>
                 <div class="feature">
-                    <h3>PostgreSQL Backed</h3>
-                    <p>Built on Go <code>net/http</code>, <code>sqlc</code>, and PostgreSQL for sub-millisecond lookups.
-                    </p>
+                    <h3>Cached &amp; PostgreSQL Backed</h3>
+                    <p>Hot slugs are served from an in-memory cache and backed by Go <code>net/http</code>,
+                        <code>sqlc</code>, and PostgreSQL.</p>
                 </div>
             </div>
         </main>
 
         <footer>
-            <span>v1.0.0</span>
+            <span>v1.2.0 · <a href="https://github.com/JUSTINS88/zaps" target="_blank">github</a> · <a href="https://justinsep.me/blog" target="_blank">blog</a></span>
             <span>built by <a href="https://justinsep.me" target="_blank">Justin Sepvian</a></span>
         </footer>
     </div>
@@ -549,6 +552,21 @@
         }
 
         loadTotalLinks();
+
+        function syncAuthNav() {
+            const hasToken = Boolean(localStorage.getItem('zaps_access_token'));
+            document.getElementById('loginNav').style.display = hasToken ? 'none' : '';
+            document.getElementById('profileNav').style.display = hasToken ? '' : 'none';
+            document.getElementById('logoutNav').style.display = hasToken ? '' : 'none';
+        }
+
+        document.getElementById('logoutNav').addEventListener('click', (e) => {
+            e.preventDefault();
+            localStorage.removeItem('zaps_access_token');
+            syncAuthNav();
+        });
+
+        syncAuthNav();
 
         // Typing placeholder animation helper
         function startTypingPlaceholder(el, examples) {
@@ -608,15 +626,26 @@
             resBox.innerHTML = '<span>creating...</span>';
 
             try {
+                const headers = { 'Content-Type': 'application/json' };
+                const token = localStorage.getItem('zaps_access_token');
+                if (token) {
+                    headers['Authorization'] = `Bearer ${token}`;
+                }
+
                 const res = await fetch('/api/links', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers,
                     body: JSON.stringify({
                         original_link: form.url.value.trim(),
                         slug: form.slug.value.trim(),
                         machine_key: generateWebKey()
                     })
                 });
+
+                if (res.status === 401 && token) {
+                    localStorage.removeItem('zaps_access_token');
+                    syncAuthNav();
+                }
 
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || 'Failed to shorten');

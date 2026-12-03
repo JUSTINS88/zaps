@@ -7,10 +7,12 @@ package store
 
 import (
 	"context"
+
+	"github.com/google/uuid"
 )
 
 const createNewLink = `-- name: CreateNewLink :one
-INSERT INTO links (id, original_link, slug, clicks, machine_key, created_at)
+INSERT INTO links (id, original_link, slug, clicks, user_id, created_at)
 VALUES (
     gen_random_uuid(),
         $1,
@@ -19,25 +21,25 @@ VALUES (
         $3,
         NOW()
 )
-RETURNING id, original_link, slug, clicks, machine_key, created_at
+RETURNING id, original_link, slug, clicks, created_at, user_id
 `
 
 type CreateNewLinkParams struct {
 	OriginalLink string
 	Slug         string
-	MachineKey   string
+	UserID       uuid.NullUUID
 }
 
 func (q *Queries) CreateNewLink(ctx context.Context, arg CreateNewLinkParams) (Link, error) {
-	row := q.db.QueryRowContext(ctx, createNewLink, arg.OriginalLink, arg.Slug, arg.MachineKey)
+	row := q.db.QueryRowContext(ctx, createNewLink, arg.OriginalLink, arg.Slug, arg.UserID)
 	var i Link
 	err := row.Scan(
 		&i.ID,
 		&i.OriginalLink,
 		&i.Slug,
 		&i.Clicks,
-		&i.MachineKey,
 		&i.CreatedAt,
+		&i.UserID,
 	)
 	return i, err
 }

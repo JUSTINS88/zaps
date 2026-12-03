@@ -7,12 +7,13 @@ import (
 	"net/http"
 
 	"github.com/JUSTINS88/zaps/internal/link"
+	"github.com/JUSTINS88/zaps/internal/server/middleware"
+	"github.com/google/uuid"
 )
 
 type CreateLinkParams struct {
 	OriginalLink string `json:"original_link"`
 	Slug         string `json:"slug"`
-	MachineKey   string `json:"machine_key"`
 }
 
 func (app *Application) CreateNewLink(w http.ResponseWriter, r *http.Request) {
@@ -22,7 +23,12 @@ func (app *Application) CreateNewLink(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	createLinkRes, err := app.links.Create(r.Context(), createLink.OriginalLink, createLink.Slug, createLink.MachineKey, r.Host)
+	var uid uuid.NullUUID
+	if id, err := middleware.GetUserID(r.Context()); err == nil {
+		uid = uuid.NullUUID{UUID: id, Valid: true}
+	}
+
+	createLinkRes, err := app.links.Create(r.Context(), createLink.OriginalLink, createLink.Slug, r.Host, uid)
 	if err != nil {
 		if errors.Is(err, link.ErrInvalidInput) {
 			app.badRequestResponse(w, r, err.Error())

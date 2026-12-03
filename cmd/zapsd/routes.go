@@ -3,11 +3,14 @@ package main
 import (
 	"net/http"
 
+	"github.com/JUSTINS88/zaps/internal/server/middleware"
 	"github.com/JUSTINS88/zaps/internal/web"
 )
 
 func (app *Application) Routes() http.Handler {
 	mux := http.NewServeMux()
+	optionalAuth := middleware.OptionalAuth(app.config.jwtSecretKey, app.authService)
+	requiredAuth := middleware.IsAuthenticated(app.config.jwtSecretKey, app.authService)
 
 	mux.Handle("GET /{$}", http.FileServerFS(web.Assets))
 	mux.HandleFunc("GET /zaps-mark.svg", func(w http.ResponseWriter, r *http.Request) {
@@ -16,10 +19,23 @@ func (app *Application) Routes() http.Handler {
 	mux.HandleFunc("GET /stats", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFileFS(w, r, web.Assets, "stats.html")
 	})
-	mux.HandleFunc("POST /api/links", app.CreateNewLink)
+	mux.HandleFunc("GET /login", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFileFS(w, r, web.Assets, "login.html")
+	})
+	mux.HandleFunc("GET /register", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFileFS(w, r, web.Assets, "register.html")
+	})
+	mux.HandleFunc("GET /profile", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFileFS(w, r, web.Assets, "profile.html")
+	})
+
+	mux.Handle("POST /api/links", optionalAuth(http.HandlerFunc(app.CreateNewLink)))
 	mux.HandleFunc("GET /api/links/{slug}/stats", app.GetLinksStats)
 	mux.HandleFunc("GET /api/links/count", app.GetLinksCount)
 	mux.HandleFunc("GET /{slug}", app.GetLink)
+	mux.HandleFunc("POST /register", app.RegisterHandler)
+	mux.HandleFunc("POST /login", app.LoginHandler)
+	mux.Handle("POST /api/key", requiredAuth(http.HandlerFunc(app.SetUserAPIKey)))
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Host == "s.justinsep.me" {

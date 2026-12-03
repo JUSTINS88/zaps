@@ -5,6 +5,7 @@
 package store
 
 import (
+	"database/sql"
 	"time"
 
 	"github.com/google/uuid"
@@ -15,11 +16,23 @@ type Link struct {
 	OriginalLink string
 	Slug         string
 	Clicks       int32
-	MachineKey   string
 	CreatedAt    time.Time
+	UserID       uuid.NullUUID
+}
+
+type RefreshToken struct {
+	Token     string
+	CreatedAt time.Time
+	UpdatedAt time.Time
+	UserID    uuid.UUID
+	ExpiresAt time.Time
+	RevokedAt sql.NullTime
 }
 
 type User struct {
-	MachineKey string
-	CreatedAt  time.Time
+	CreatedAt    time.Time
+	ID           uuid.UUID
+	Email        string
+	PasswordHash string
+	ApiKeyHash   sql.NullString
 }
