@@ -8,12 +8,13 @@ import (
 	"regexp"
 
 	"github.com/JUSTINS88/zaps/internal/store"
+	"github.com/google/uuid"
 	"github.com/lib/pq"
 )
 
 var validSlug = regexp.MustCompile(`^[a-zA-Z0-9_-]{1,50}$`)
 
-func (s *Service) Create(ctx context.Context, originalLink, slug, machineKey, host string) (string, error) {
+func (s *Service) Create(ctx context.Context, originalLink, slug, host string, userID uuid.NullUUID) (string, error) {
 	// Checking if original link exist
 	if originalLink == "" {
 		return "", fmt.Errorf("%w: %s", ErrInvalidInput, "original link is required")
@@ -30,16 +31,6 @@ func (s *Service) Create(ctx context.Context, originalLink, slug, machineKey, ho
 
 	if u.Host == "" || u.Host == "zaps.my.id" || u.Host == host {
 		return "", fmt.Errorf("%w: %s", ErrInvalidInput, "invalid original link")
-	}
-
-	// Machine Key is valid or not
-	if machineKey == "" {
-		return "", fmt.Errorf("%w: %s", ErrInvalidInput, "machine key is required")
-	}
-
-	_, err = s.db.CheckMachineKey(ctx, machineKey)
-	if err != nil {
-		return "", err
 	}
 
 	// Checking if Slug exist
@@ -64,7 +55,7 @@ func (s *Service) Create(ctx context.Context, originalLink, slug, machineKey, ho
 	createLinkRes, err := s.db.CreateNewLink(ctx, store.CreateNewLinkParams{
 		OriginalLink: originalLink,
 		Slug:         slug,
-		MachineKey:   machineKey,
+		UserID:       userID,
 	})
 	if err != nil {
 		var pqErr *pq.Error

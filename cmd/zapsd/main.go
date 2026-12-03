@@ -8,6 +8,7 @@ import (
 	"os"
 	"time"
 
+	"github.com/JUSTINS88/zaps/internal/auth"
 	"github.com/JUSTINS88/zaps/internal/link"
 	"github.com/JUSTINS88/zaps/internal/store"
 	"github.com/joho/godotenv"
@@ -17,8 +18,9 @@ import (
 const version = "v1.1.0"
 
 type config struct {
-	port     string
-	database dbConfig
+	port         string
+	database     dbConfig
+	jwtSecretKey string
 }
 
 type dbConfig struct {
@@ -27,9 +29,10 @@ type dbConfig struct {
 }
 
 type Application struct {
-	config config
-	logger *slog.Logger
-	links  *link.Service
+	config      config
+	logger      *slog.Logger
+	links       *link.Service
+	authService *auth.Service
 }
 
 func main() {
@@ -60,6 +63,8 @@ func Serve() {
 		port = "8080"
 	}
 
+	jwtKey := os.Getenv("JWT_SECRET_KEY")
+
 	// App Config
 	app := &Application{
 		config: config{
@@ -68,9 +73,11 @@ func Serve() {
 				url:         dbURL,
 				maxIdleTime: 5 * time.Minute,
 			},
+			jwtSecretKey: jwtKey,
 		},
-		logger: slog.New(slog.NewTextHandler(os.Stdout, nil)),
-		links:  link.NewService(store.New(dbConn), link.NewLinkCache(), slog.New(slog.NewTextHandler(os.Stdout, nil))),
+		logger:      slog.New(slog.NewTextHandler(os.Stdout, nil)),
+		links:       link.NewService(store.New(dbConn), link.NewLinkCache(), slog.New(slog.NewTextHandler(os.Stdout, nil))),
+		authService: auth.NewService(store.New(dbConn), slog.New(slog.NewTextHandler(os.Stdout, nil))),
 	}
 
 	srv := &http.Server{
