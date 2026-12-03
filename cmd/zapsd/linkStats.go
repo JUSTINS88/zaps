@@ -5,11 +5,20 @@ import (
 	"net/http"
 
 	"github.com/JUSTINS88/zaps/internal/link"
+	"github.com/JUSTINS88/zaps/internal/server/middleware"
+	"github.com/google/uuid"
 )
 
 func (app *Application) GetLinksStats(w http.ResponseWriter, r *http.Request) {
 	slug := r.PathValue("slug")
-	clicks, err := app.links.LinksStats(r.Context(), slug)
+
+	var uid uuid.NullUUID
+	userID, err := middleware.GetUserID(r.Context())
+	if err == nil {
+		uid = uuid.NullUUID{UUID: userID, Valid: true}
+	}
+
+	clicks, err := app.links.LinksStats(r.Context(), slug, uid)
 	if err != nil {
 		if errors.Is(err, link.ErrSlugNotFound) {
 			app.notFoundResponse(w, r, "Slug not found")
