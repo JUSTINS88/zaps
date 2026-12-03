@@ -8,11 +8,14 @@ Live demo: [zaps.my.id](https://zaps.my.id)
 - Shorten URLs with custom or auto-generated 6-character slugs
 - Destination preview page before leaving `zaps.my.id` so visitors can inspect the target URL
 - Public link stats page (`/stats`) to view total clicks and link metadata
-- Terminal CLI (`zaps`) with zero-login local machine key (`~/.zaps.json`), terminal QR code (`-q`), and PNG export (`-S`)
+- Optional user accounts (`/register`, `/login`, `/profile`) with JWT + refresh tokens
+- Personal CLI API key (`POST /api/key`, `X-API-Key` header) stored hashed in PostgreSQL, with one-click regeneration
+- Terminal CLI (`zaps`) with `register`, `login`, `config --apikey`, terminal QR code (`-q`), and PNG export (`-S`)
 - URL (`http`/`https` only) and slug validation to prevent invalid redirects and reserved-path conflicts
 
 ## Tech Stack
 - **Backend:** Go (`net/http`, `html/template`, `go:embed` single-binary web UI)
+- **Auth:** JWT access tokens, refresh tokens, Argon2/bcrypt password hashing, SHA-256 hashed API keys
 - **Database:** PostgreSQL, `sqlc`, `goose` migrations, bounded connection pooling
 - **Performance:** Thread-safe in-memory lookup cache (`sync.RWMutex`) & async click tracking
 - **CLI:** `pflag`, `skip2/go-qrcode`
@@ -23,36 +26,48 @@ go install github.com/JUSTINS88/zaps/cmd/zaps@latest
 ```
 
 ## Project Structure
-- `cmd/zapsd` — HTTP server (`POST /api/links`, `GET /api/links/{slug}/stats`, `GET /{slug}`, `GET /stats`, `GET /`)
+- `cmd/zapsd` — HTTP server (`POST /api/links`, `POST /api/key`, `POST /register`, `POST /login`, `GET /api/links/{slug}/stats`, `GET /api/links/count`, `GET /{slug}`)
 - `cmd/zaps` — CLI client
-- `internal/web` — Embedded frontend (`index.html`, `stats.html`, `preview.html`, `zaps-mark.svg`)
+- `internal/auth` — User registration, login, JWT, refresh tokens, and API key hashing
+- `internal/server/middleware` — `OptionalAuth` & `IsAuthenticated` supporting both `Authorization: Bearer <jwt>` and `X-API-Key`
+- `internal/web` — Embedded frontend (`index.html`, `stats.html`, `preview.html`, `login.html`, `register.html`, `profile.html`, `zaps-mark.svg`)
 - `internal/store` — `sqlc` generated database layer
 - `db/` — SQL migrations (`goose`) and queries
 
 ## Running Locally
 1. Start PostgreSQL and run migrations in `db/migrations/`.
-2. Copy `.env.example` to `.env` and set `DB_URL`.
+2. Copy `.env.example` to `.env` and set `DB_URL` and `JWT_SECRET`.
 3. Run the server:
    ```bash
    go run ./cmd/zapsd
    ```
 4. Use the CLI:
    ```bash
+   # Optional: authenticate your CLI (saves api_key to ~/.zaps.json)
+   zaps register
+   zaps login
+   # Or set an API key generated from /profile:
+   zaps config --apikey zaps_your_api_key
+
+   # Shorten links (works both authenticated and anonymously)
    zaps https://example.com -s my-slug
    zaps https://example.com -q        # print QR code in terminal
    zaps https://example.com -q -S     # print QR code and save <slug>.png
    ```
 
 ## API
-- `POST /api/links` — Create a short link (`400` on invalid URL/slug, `409` if slug is taken or reserved)
+- `POST /register` — Create a user account (`{"email", "password"}`)
+- `POST /login` — Authenticate and receive `access_token` + `Login-Session` cookie
+- `POST /api/key` — Generate or regenerate your CLI API key (requires `Authorization: Bearer <jwt>`)
+- `POST /api/links` — Create a short link (optional `Authorization: Bearer <jwt>` or `X-API-Key: <api_key>`)
   ```json
   {
     "original_link": "https://example.com",
-    "slug": "optional-slug",
-    "machine_key": "your-key"
+    "slug": "optional-slug"
   }
   ```
 - `GET /api/links/{slug}/stats` — Get click count and link metadata (`404` if not found)
+- `GET /api/links/count` — Get total number of shortened links
 - `GET /{slug}` — Render destination preview page and track clicks
 
 ## Benchmark (Local)
