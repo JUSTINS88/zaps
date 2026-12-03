@@ -13,7 +13,7 @@ import (
 	"github.com/spf13/pflag"
 )
 
-const version = "v1.1.0"
+const version = "v1.2.0"
 
 func main() {
 	if err := run(context.Background()); err != nil {
