@@ -445,10 +445,12 @@
                 <button type="submit" class="submit" id="submitBtn">zaps</button>
             </form>
             <div class="result-row" id="result"></div>
-            <div id="qrBox" style="display:none; margin-bottom:2rem; padding:1rem; background:var(--surface); border:1px solid var(--border); border-radius:8px; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
-                <canvas id="qrCanvas" style="border-radius:6px; background:#ffffff;"></canvas>
+            <div id="qrBox"
+                style="display:none; margin-bottom:2rem; padding:1rem; background:var(--surface); border:1px solid var(--border); border-radius:8px; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+                <canvas id="qrCanvas" style="width:200px; height:200px; border-radius:6px; background:#ffffff;"></canvas>
                 <div style="display:flex; flex-direction:column; gap:0.5rem; align-items:flex-start;">
-                    <span style="font-family:'JetBrains Mono',monospace; font-size:0.8rem; color:var(--muted);">QR Code with zaps mark</span>
+                    <span style="font-family:'JetBrains Mono',monospace; font-size:0.8rem; color:var(--muted);">QR Code
+                        with zaps mark</span>
                     <button type="button" class="copy-btn" id="downloadQrBtn">download png</button>
                 </div>
             </div>
@@ -496,13 +498,15 @@
             <div class="features">
                 <div class="feature">
                     <h3>Custom Slugs &amp; QR Codes</h3>
-                    <p>Pass <code>-s</code> / <code>--slug</code> for readable aliases, <code>-q</code> to print a QR code
+                    <p>Pass <code>-s</code> / <code>--slug</code> for readable aliases, <code>-q</code> to print a QR
+                        code
                         in your terminal, or <code>-S</code> to save it as PNG.</p>
                 </div>
                 <div class="feature">
                     <h3>Live Click Analytics</h3>
                     <p>Track clicks on every shortened link in real time and inspect destination details on the
-                        <code>/stats</code> page.</p>
+                        <code>/stats</code> page.
+                    </p>
                 </div>
                 <div class="feature">
                     <h3>Optional Accounts</h3>
@@ -512,13 +516,15 @@
                 <div class="feature">
                     <h3>Cached &amp; PostgreSQL Backed</h3>
                     <p>Hot slugs are served from an in-memory cache and backed by Go <code>net/http</code>,
-                        <code>sqlc</code>, and PostgreSQL.</p>
+                        <code>sqlc</code>, and PostgreSQL.
+                    </p>
                 </div>
             </div>
         </main>
 
         <footer>
-            <span>v1.2.0 · <a href="https://github.com/JUSTINS88/zaps" target="_blank">github</a> · <a href="https://justinsep.me/blog" target="_blank">blog</a></span>
+            <span>v1.2.0 · <a href="https://github.com/JUSTINS88/zaps" target="_blank">github</a> · <a
+                    href="https://justinsep.me/blog" target="_blank">blog</a></span>
             <span>built by <a href="https://justinsep.me" target="_blank">Justin Sepvian</a></span>
         </footer>
     </div>
@@ -530,6 +536,16 @@
             const original = btn.textContent;
             btn.textContent = 'copied';
             setTimeout(() => btn.textContent = original, 1500);
+        }
+
+        async function shareLink(url, btn) {
+            if (navigator.share) {
+                try {
+                    await navigator.share({ title: 'zaps', url });
+                    return;
+                } catch (_) {}
+            }
+            copyText(url, btn);
         }
 
         function generateWebKey() {
@@ -556,7 +572,7 @@
                     totalLinks = data.total_links;
                     renderTotalLinks();
                 }
-            } catch (_) {}
+            } catch (_) { }
         }
 
         loadTotalLinks();
@@ -629,21 +645,36 @@
             if (!window.QRCode) return;
 
             await QRCode.toCanvas(canvas, url, {
-                width: 160,
+                width: 400,
                 margin: 2,
                 errorCorrectionLevel: 'H',
                 color: { dark: '#0c0c0c', light: '#ffffff' }
             });
+            canvas.style.width = '180px';
+            canvas.style.height = '180px';
 
             const ctx = canvas.getContext('2d');
             const img = new Image();
             img.onload = () => {
-                const boxSize = 40;
-                const x = (canvas.width - boxSize) / 2;
-                const y = (canvas.height - boxSize) / 2;
+                const logoW = 108;
+                const logoH = 58;
+                const pad = 6;
+                const badgeW = logoW + pad * 2;
+                const badgeH = logoH + pad * 2;
+                const x = (canvas.width - badgeW) / 2;
+                const y = (canvas.height - badgeH) / 2;
+
                 ctx.fillStyle = '#ffffff';
-                ctx.fillRect(x, y, boxSize, boxSize);
-                ctx.drawImage(img, x + 5, y + 10, boxSize - 10, boxSize - 20);
+                ctx.beginPath();
+                ctx.roundRect(x - 6, y - 6, badgeW + 12, badgeH + 12, 16);
+                ctx.fill();
+
+                ctx.fillStyle = '#0c0c0c';
+                ctx.beginPath();
+                ctx.roundRect(x, y, badgeW, badgeH, 12);
+                ctx.fill();
+
+                ctx.drawImage(img, x + pad, y + pad, logoW, logoH);
             };
             img.src = '/zaps-mark.svg';
             qrBox.style.display = 'flex';
@@ -699,6 +730,7 @@
           <span style="color:#4ade80">✓ <a href="${shortUrl}" target="_blank" style="color:#ededed;text-underline-offset:3px;">${shortUrl}</a></span>
           <span style="display:flex;gap:0.4rem;">
             <a href="/stats?slug=${encodeURIComponent(createdSlug)}" class="copy-btn" style="text-decoration:none;">stats</a>
+            <button type="button" class="copy-btn" onclick="shareLink('${shortUrl}', this)">share</button>
             <button type="button" class="copy-btn" onclick="copyText('${shortUrl}', this)">copy link</button>
           </span>
         `;
