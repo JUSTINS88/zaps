@@ -445,6 +445,13 @@
                 <button type="submit" class="submit" id="submitBtn">zaps</button>
             </form>
             <div class="result-row" id="result"></div>
+            <div id="qrBox" style="display:none; margin-bottom:2rem; padding:1rem; background:var(--surface); border:1px solid var(--border); border-radius:8px; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+                <canvas id="qrCanvas" style="border-radius:6px; background:#ffffff;"></canvas>
+                <div style="display:flex; flex-direction:column; gap:0.5rem; align-items:flex-start;">
+                    <span style="font-family:'JetBrains Mono',monospace; font-size:0.8rem; color:var(--muted);">QR Code with zaps mark</span>
+                    <button type="button" class="copy-btn" id="downloadQrBtn">download png</button>
+                </div>
+            </div>
             <div class="live-counter" id="totalLinksBadge" style="display:none;">
                 <span class="live-number" id="totalLinksCount">0</span>
                 <span class="live-label">links created</span>
@@ -516,6 +523,7 @@
         </footer>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
     <script>
         function copyText(text, btn) {
             navigator.clipboard.writeText(text);
@@ -615,6 +623,40 @@
             'custom'
         ]);
 
+        async function renderQRWithLogo(url) {
+            const qrBox = document.getElementById('qrBox');
+            const canvas = document.getElementById('qrCanvas');
+            if (!window.QRCode) return;
+
+            await QRCode.toCanvas(canvas, url, {
+                width: 160,
+                margin: 2,
+                errorCorrectionLevel: 'H',
+                color: { dark: '#0c0c0c', light: '#ffffff' }
+            });
+
+            const ctx = canvas.getContext('2d');
+            const img = new Image();
+            img.onload = () => {
+                const boxSize = 40;
+                const x = (canvas.width - boxSize) / 2;
+                const y = (canvas.height - boxSize) / 2;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(x, y, boxSize, boxSize);
+                ctx.drawImage(img, x + 5, y + 10, boxSize - 10, boxSize - 20);
+            };
+            img.src = '/zaps-mark.svg';
+            qrBox.style.display = 'flex';
+        }
+
+        document.getElementById('downloadQrBtn').addEventListener('click', () => {
+            const canvas = document.getElementById('qrCanvas');
+            const a = document.createElement('a');
+            a.download = 'zaps-qr.png';
+            a.href = canvas.toDataURL('image/png');
+            a.click();
+        });
+
         document.getElementById('webForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const resBox = document.getElementById('result');
@@ -660,6 +702,7 @@
             <button type="button" class="copy-btn" onclick="copyText('${shortUrl}', this)">copy link</button>
           </span>
         `;
+                renderQRWithLogo(shortUrl);
                 form.reset();
                 if (totalLinks !== null) {
                     totalLinks += 1;
