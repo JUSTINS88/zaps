@@ -224,8 +224,10 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 0.95rem;
             min-height: 1.6rem;
             margin-bottom: 2.75rem;
         }
@@ -329,20 +331,21 @@
         }
 
         .copy-btn {
-            background: transparent;
-            border: 1px solid var(--border);
-            color: var(--muted);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.7rem;
-            padding: 0.2rem 0.55rem;
-            border-radius: 4px;
+            background: #1f1f1f;
+            border: 1px solid #3a3a3a;
+            color: var(--text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 0.4rem 0.85rem;
+            border-radius: 6px;
             cursor: pointer;
             transition: all 0.15s ease;
         }
 
         .copy-btn:hover {
-            color: var(--text);
-            border-color: #444;
+            background: #2a2a2a;
+            border-color: #666666;
         }
 
         .features {
@@ -449,7 +452,7 @@
                 style="display:none; margin-bottom:2rem; padding:1rem; background:var(--surface); border:1px solid var(--border); border-radius:8px; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
                 <canvas id="qrCanvas" style="width:200px; height:200px; border-radius:6px; background:#ffffff;"></canvas>
                 <div style="display:flex; flex-direction:column; gap:0.5rem; align-items:flex-start;">
-                    <span style="font-family:'JetBrains Mono',monospace; font-size:0.8rem; color:var(--muted);">QR Code
+                    <span style="font-size:0.95rem; color:var(--text);">QR Code
                         with zaps mark</span>
                     <button type="button" class="copy-btn" id="downloadQrBtn">download png</button>
                 </div>
