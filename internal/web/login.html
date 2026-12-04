@@ -4,23 +4,22 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Login — zaps</title>
+    <title>Log in — zaps</title>
     <link rel="icon" href="/zaps-mark.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
         rel="stylesheet">
     <style>
         :root {
-            --bg: #0c0c0c;
-            --surface: #141414;
-            --border: #242424;
-            --text: #ededed;
-            --muted: #888888;
-            --accent: #38bdf8;
-            --green: #4ade80;
-            --red: #f87171;
+            --bg: #ffffff;
+            --surface: #fafafa;
+            --border: #e5e7eb;
+            --text: #111827;
+            --muted: #6b7280;
+            --green: #16a34a;
+            --red: #dc2626;
         }
 
         * {
@@ -30,16 +29,16 @@
         }
 
         body {
-            background-color: var(--bg);
+            background-color: var(--surface);
             color: var(--text);
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            line-height: 1.65;
+            line-height: 1.6;
             -webkit-font-smoothing: antialiased;
             padding: 4rem 1.5rem;
         }
 
         .container {
-            max-width: 480px;
+            max-width: 420px;
             margin: 0 auto;
         }
 
@@ -47,16 +46,16 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 3rem;
+            margin-bottom: 2.5rem;
         }
 
         .brand {
             display: inline-flex;
             align-items: center;
             gap: 0.55rem;
-            font-family: 'JetBrains Mono', monospace;
-            font-weight: 500;
+            font-weight: 700;
             font-size: 1.1rem;
+            letter-spacing: -0.03em;
             color: var(--text);
             text-decoration: none;
         }
@@ -65,7 +64,7 @@
             color: var(--muted);
             text-decoration: none;
             font-size: 0.875rem;
-            transition: color 0.15s ease;
+            font-weight: 500;
         }
 
         nav a:hover {
@@ -74,71 +73,73 @@
 
         h1 {
             font-size: 1.6rem;
-            font-weight: 600;
+            font-weight: 700;
             letter-spacing: -0.03em;
-            margin-bottom: 0.45rem;
+            margin-bottom: 0.35rem;
         }
 
         .subtitle {
             color: var(--muted);
             font-size: 0.92rem;
-            margin-bottom: 1.75rem;
+            margin-bottom: 1.5rem;
         }
 
         .auth-card {
-            background-color: var(--surface);
+            background-color: #ffffff;
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: 12px;
             padding: 1.5rem;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
         }
 
         .field {
             display: flex;
             flex-direction: column;
-            gap: 0.4rem;
-            margin-bottom: 1.15rem;
+            gap: 0.35rem;
+            margin-bottom: 1.1rem;
         }
 
         label {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.78rem;
-            color: var(--muted);
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text);
         }
 
         input {
             width: 100%;
-            background-color: var(--bg);
+            background-color: #ffffff;
             border: 1px solid var(--border);
-            border-radius: 6px;
+            border-radius: 8px;
             color: var(--text);
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.875rem;
-            padding: 0.7rem 0.9rem;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 0.9rem;
+            padding: 0.68rem 0.85rem;
             outline: none;
-            transition: border-color 0.15s ease;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
         input:focus {
-            border-color: #525252;
+            border-color: #111827;
+            box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
         }
 
         button.submit {
             width: 100%;
-            background-color: var(--text);
-            color: var(--bg);
+            background-color: #111827;
+            color: #ffffff;
             border: none;
-            border-radius: 6px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
+            border-radius: 8px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 0.9rem;
             font-weight: 500;
-            padding: 0.75rem 1.1rem;
+            padding: 0.72rem 1.1rem;
             margin-top: 0.35rem;
             cursor: pointer;
             transition: opacity 0.15s ease;
         }
 
         button.submit:hover {
-            opacity: 0.88;
+            opacity: 0.9;
         }
 
         button.submit:disabled {
@@ -147,10 +148,9 @@
         }
 
         .status-msg {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem;
+            font-size: 0.82rem;
             min-height: 1.35rem;
-            margin-top: 1rem;
+            margin-top: 0.9rem;
             color: var(--muted);
         }
 
@@ -163,12 +163,9 @@
 
         .switch-link a {
             color: var(--text);
+            font-weight: 500;
             text-decoration: underline;
             text-underline-offset: 3px;
-        }
-
-        .switch-link a:hover {
-            color: var(--accent);
         }
     </style>
 </head>
@@ -177,7 +174,7 @@
     <div class="container">
         <header>
             <a href="/" class="brand">
-                <svg width="38" height="22" viewBox="24 48 192 104" fill="none" xmlns="http://www.w3.org/2000/svg"
+                <svg width="34" height="20" viewBox="24 48 192 104" fill="none" xmlns="http://www.w3.org/2000/svg"
                     aria-hidden="true">
                     <path
                         d="M76.4 146H74A46 46 0 0 1 74 54H154.6L106.6 134H166A34 34 0 0 0 166 66H156.4L163.6 54H166A46 46 0 0 1 166 146H85.4L133.4 66H74A34 34 0 0 0 74 134H83.6Z"
@@ -186,33 +183,33 @@
                 zaps
             </a>
             <nav>
-                <a href="/">← back to shortener</a>
+                <a href="/">← Back to shortener</a>
             </nav>
         </header>
 
         <main>
             <h1>Welcome back</h1>
-            <p class="subtitle">Sign in to your zaps account to manage and track your shortened links.</p>
+            <p class="subtitle">Sign in to your zaps account to manage links and API keys.</p>
 
             <div class="auth-card">
                 <form id="loginForm">
                     <div class="field">
-                        <label for="emailInput">email</label>
+                        <label for="emailInput">Email</label>
                         <input id="emailInput" type="email" name="email" placeholder="you@example.com"
                             autocomplete="email" required />
                     </div>
                     <div class="field">
-                        <label for="passwordInput">password</label>
+                        <label for="passwordInput">Password</label>
                         <input id="passwordInput" type="password" name="password" placeholder="••••••••"
                             autocomplete="current-password" required />
                     </div>
-                    <button type="submit" class="submit" id="submitBtn">login</button>
+                    <button type="submit" class="submit" id="submitBtn">Log in</button>
                 </form>
                 <div class="status-msg" id="statusMsg"></div>
             </div>
 
             <p class="switch-link">
-                Don't have an account? <a href="/register">Register</a>
+                Don't have an account? <a href="/register">Sign up</a>
             </p>
         </main>
     </div>
@@ -225,8 +222,8 @@
             const submitBtn = document.getElementById('submitBtn');
 
             submitBtn.disabled = true;
-            statusMsg.style.color = '#888888';
-            statusMsg.textContent = 'signing in...';
+            statusMsg.style.color = '#6b7280';
+            statusMsg.textContent = 'Signing in...';
 
             try {
                 const res = await fetch('/login', {
@@ -246,13 +243,13 @@
                     localStorage.setItem('zaps_access_token', data.access_token);
                 }
 
-                statusMsg.style.color = '#4ade80';
-                statusMsg.textContent = '✓ logged in, redirecting...';
+                statusMsg.style.color = '#16a34a';
+                statusMsg.textContent = '✓ Logged in, redirecting...';
                 setTimeout(() => {
-                    window.location.href = '/';
-                }, 600);
+                    window.location.href = '/dashboard';
+                }, 500);
             } catch (err) {
-                statusMsg.style.color = '#f87171';
+                statusMsg.style.color = '#dc2626';
                 statusMsg.textContent = `✗ ${err.message}`;
                 submitBtn.disabled = false;
             }
@@ -261,4 +258,3 @@
 </body>
 
 </html>
-

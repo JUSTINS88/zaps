@@ -9,18 +9,20 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
         rel="stylesheet">
     <style>
         :root {
-            --bg: #0c0c0c;
-            --surface: #141414;
-            --border: #242424;
-            --text: #ededed;
-            --muted: #888888;
-            --accent: #38bdf8;
-            --green: #4ade80;
-            --red: #f87171;
+            --bg: #ffffff;
+            --surface: #fafafa;
+            --surface-hover: #f4f4f5;
+            --border: #e5e7eb;
+            --border-strong: #d1d5db;
+            --text: #111827;
+            --muted: #6b7280;
+            --accent: #0284c7;
+            --green: #16a34a;
+            --red: #dc2626;
         }
 
         * {
@@ -30,68 +32,85 @@
         }
 
         body {
-            background-color: var(--bg);
+            background-color: var(--surface);
             color: var(--text);
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            line-height: 1.65;
+            line-height: 1.6;
             -webkit-font-smoothing: antialiased;
-            padding: 4rem 1.5rem;
         }
 
-        .container {
-            max-width: 560px;
-            margin: 0 auto;
+        .navbar-wrap {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
         }
 
         header {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0.9rem 1.5rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 3rem;
         }
 
         .brand {
             display: inline-flex;
             align-items: center;
             gap: 0.55rem;
-            font-family: 'JetBrains Mono', monospace;
-            font-weight: 500;
+            font-weight: 700;
             font-size: 1.1rem;
+            letter-spacing: -0.03em;
             color: var(--text);
             text-decoration: none;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
         }
 
         nav a {
             color: var(--muted);
             text-decoration: none;
             font-size: 0.875rem;
-            margin-left: 1.25rem;
-            transition: color 0.15s ease;
+            font-weight: 500;
+            padding: 0.35rem 0.65rem;
+            border-radius: 8px;
+            transition: color 0.15s ease, background-color 0.15s ease;
         }
 
         nav a:hover {
             color: var(--text);
+            background: var(--surface-hover);
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem 4rem;
         }
 
         h1 {
-            font-size: 1.6rem;
-            font-weight: 600;
+            font-size: 1.75rem;
+            font-weight: 700;
             letter-spacing: -0.03em;
-            margin-bottom: 0.45rem;
+            margin-bottom: 0.3rem;
         }
 
         .subtitle {
             color: var(--muted);
-            font-size: 0.92rem;
+            font-size: 0.95rem;
             margin-bottom: 2rem;
         }
 
         .card {
-            background-color: var(--surface);
+            background-color: #ffffff;
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: 12px;
             padding: 1.5rem;
             margin-bottom: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
         }
 
         .card-header {
@@ -103,24 +122,32 @@
         }
 
         .card-title {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.95rem;
-            font-weight: 500;
+            font-size: 1rem;
+            font-weight: 600;
         }
 
         .card-desc {
-            font-size: 0.84rem;
+            font-size: 0.85rem;
             color: var(--muted);
-            margin-top: 0.25rem;
+            margin-top: 0.2rem;
+        }
+
+        .card-desc code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            background: var(--surface-hover);
+            padding: 0.1rem 0.35rem;
+            border-radius: 4px;
+            color: var(--text);
         }
 
         .btn {
-            background-color: var(--text);
-            color: var(--bg);
+            background-color: #111827;
+            color: #ffffff;
             border: none;
-            border-radius: 6px;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.82rem;
+            border-radius: 8px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 0.84rem;
             font-weight: 500;
             padding: 0.55rem 1rem;
             cursor: pointer;
@@ -137,13 +164,14 @@
         }
 
         .btn-outline {
-            background-color: transparent;
+            background-color: #ffffff;
             color: var(--text);
             border: 1px solid var(--border);
         }
 
         .btn-outline:hover {
-            border-color: #525252;
+            background-color: var(--surface-hover);
+            border-color: var(--border-strong);
             opacity: 1;
         }
 
@@ -151,11 +179,11 @@
             display: none;
             margin-top: 1.15rem;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem;
-            background: var(--bg);
+            font-size: 0.82rem;
+            background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 0.7rem 0.85rem;
+            border-radius: 8px;
+            padding: 0.75rem 0.9rem;
             justify-content: space-between;
             align-items: center;
             gap: 0.75rem;
@@ -167,8 +195,7 @@
         }
 
         .status-msg {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.78rem;
+            font-size: 0.82rem;
             color: var(--muted);
             margin-top: 0.85rem;
             min-height: 1.2rem;
@@ -182,14 +209,19 @@
         }
 
         .history-item {
-            background: var(--bg);
+            background: #ffffff;
             border: 1px solid var(--border);
-            border-radius: 6px;
-            padding: 0.75rem 0.9rem;
+            border-radius: 10px;
+            padding: 0.85rem 1rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 0.75rem;
+            transition: border-color 0.15s ease;
+        }
+
+        .history-item:hover {
+            border-color: var(--border-strong);
         }
 
         .history-main {
@@ -199,10 +231,10 @@
 
         .history-slug {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
+            font-size: 0.88rem;
             color: var(--text);
             text-decoration: none;
-            font-weight: 500;
+            font-weight: 600;
         }
 
         .history-slug:hover {
@@ -210,7 +242,7 @@
         }
 
         .history-url {
-            font-size: 0.78rem;
+            font-size: 0.8rem;
             color: var(--muted);
             white-space: nowrap;
             overflow: hidden;
@@ -228,10 +260,12 @@
         .clicks-badge {
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.75rem;
+            font-weight: 500;
             color: var(--green);
-            padding: 0.2rem 0.45rem;
-            border: 1px solid var(--border);
-            border-radius: 4px;
+            background: #f0fdf4;
+            padding: 0.22rem 0.55rem;
+            border: 1px solid #bbf7d0;
+            border-radius: 6px;
         }
 
         .sort-group {
@@ -240,22 +274,28 @@
         }
 
         .btn-sm {
-            padding: 0.3rem 0.65rem;
-            font-size: 0.75rem;
+            padding: 0.35rem 0.7rem;
+            font-size: 0.78rem;
         }
 
         .btn-active {
-            border-color: var(--text);
-            color: var(--text);
+            background: #111827;
+            color: #ffffff;
+            border-color: #111827;
+        }
+
+        .btn-active:hover {
+            background: #111827;
+            opacity: 0.9;
         }
     </style>
 </head>
 
 <body>
-    <div class="container">
+    <div class="navbar-wrap">
         <header>
             <a href="/" class="brand">
-                <svg width="38" height="22" viewBox="24 48 192 104" fill="none" xmlns="http://www.w3.org/2000/svg"
+                <svg width="34" height="20" viewBox="24 48 192 104" fill="none" xmlns="http://www.w3.org/2000/svg"
                     aria-hidden="true">
                     <path
                         d="M76.4 146H74A46 46 0 0 1 74 54H154.6L106.6 134H166A34 34 0 0 0 166 66H156.4L163.6 54H166A46 46 0 0 1 166 146H85.4L133.4 66H74A34 34 0 0 0 74 134H83.6Z"
@@ -264,11 +304,14 @@
                 zaps
             </a>
             <nav>
-                <a href="/">← shortener</a>
-                <a href="#" id="logoutBtn">logout</a>
+                <a href="/">← Shortener</a>
+                <a href="/stats">Stats</a>
+                <a href="#" id="logoutBtn">Log out</a>
             </nav>
         </header>
+    </div>
 
+    <div class="container">
         <main>
             <h1>Dashboard</h1>
             <p class="subtitle">Manage your shortened links and CLI API key.</p>
@@ -280,11 +323,11 @@
                         <div class="card-desc">Links created while signed in via web or CLI.</div>
                     </div>
                     <div class="sort-group">
-                        <button type="button" class="btn btn-outline btn-sm btn-active" id="sortNewestBtn">newest</button>
-                        <button type="button" class="btn btn-outline btn-sm" id="sortClicksBtn">most clicks</button>
+                        <button type="button" class="btn btn-outline btn-sm btn-active" id="sortNewestBtn">Newest</button>
+                        <button type="button" class="btn btn-outline btn-sm" id="sortClicksBtn">Most clicks</button>
                     </div>
                 </div>
-                <div class="status-msg" id="historyStatus">loading...</div>
+                <div class="status-msg" id="historyStatus">Loading...</div>
                 <div class="history-list" id="historyList"></div>
             </div>
 
@@ -294,12 +337,12 @@
                         <div class="card-title">CLI API Key</div>
                         <div class="card-desc">Use this key with <code>X-API-Key</code> in the <code>zaps</code> CLI.</div>
                     </div>
-                    <button type="button" class="btn" id="generateKeyBtn">generate key</button>
+                    <button type="button" class="btn" id="generateKeyBtn">Generate key</button>
                 </div>
 
                 <div class="key-box" id="apiKeyResult">
-                    <span id="apiKeyValue" style="color:var(--green);"></span>
-                    <button type="button" class="btn btn-outline" id="copyApiKeyBtn" style="padding:0.35rem 0.7rem;">copy</button>
+                    <span id="apiKeyValue" style="color:var(--green); font-weight:500;"></span>
+                    <button type="button" class="btn btn-outline btn-sm" id="copyApiKeyBtn">Copy</button>
                 </div>
                 <div class="status-msg" id="apiKeyStatus"></div>
             </div>
@@ -325,8 +368,8 @@
             const statusEl = document.getElementById('apiKeyStatus');
 
             btn.disabled = true;
-            statusEl.style.color = '#888888';
-            statusEl.textContent = 'generating...';
+            statusEl.style.color = '#6b7280';
+            statusEl.textContent = 'Generating...';
 
             try {
                 const res = await fetch('/api/key', {
@@ -345,11 +388,11 @@
 
                 keyVal.textContent = data.api_key;
                 resultBox.classList.add('visible');
-                statusEl.style.color = '#888888';
+                statusEl.style.color = '#6b7280';
                 statusEl.textContent = 'Save this key now — regenerating replaces your previous key.';
-                btn.textContent = 'regenerate key';
+                btn.textContent = 'Regenerate key';
             } catch (err) {
-                statusEl.style.color = '#f87171';
+                statusEl.style.color = '#dc2626';
                 statusEl.textContent = `✗ ${err.message}`;
             } finally {
                 btn.disabled = false;
@@ -361,7 +404,7 @@
             if (!key) return;
             navigator.clipboard.writeText(key);
             const original = this.textContent;
-            this.textContent = 'copied';
+            this.textContent = 'Copied';
             setTimeout(() => this.textContent = original, 1500);
         });
 
@@ -375,8 +418,8 @@
             clicksBtn.classList.toggle('btn-active', byClicks);
 
             statusEl.style.display = 'block';
-            statusEl.style.color = '#888888';
-            statusEl.textContent = 'loading...';
+            statusEl.style.color = '#6b7280';
+            statusEl.textContent = 'Loading...';
             listEl.innerHTML = '';
 
             try {
@@ -416,20 +459,20 @@
                         </div>
                         <div class="history-meta">
                             <span class="clicks-badge">${clicks} clicks</span>
-                            <a href="/stats?slug=${encodeURIComponent(slug)}" class="btn btn-outline btn-sm" style="text-decoration:none;">stats</a>
-                            <button type="button" class="btn btn-outline btn-sm copy-row-btn">copy</button>
+                            <a href="/stats?slug=${encodeURIComponent(slug)}" class="btn btn-outline btn-sm" style="text-decoration:none;">Stats</a>
+                            <button type="button" class="btn btn-outline btn-sm copy-row-btn">Copy</button>
                         </div>
                     `;
                     row.querySelector('.copy-row-btn').addEventListener('click', function () {
                         navigator.clipboard.writeText(shortUrl);
                         const orig = this.textContent;
-                        this.textContent = 'copied';
+                        this.textContent = 'Copied';
                         setTimeout(() => this.textContent = orig, 1500);
                     });
                     listEl.appendChild(row);
                 });
             } catch (err) {
-                statusEl.style.color = '#f87171';
+                statusEl.style.color = '#dc2626';
                 statusEl.textContent = `✗ ${err.message}`;
             }
         }
@@ -442,4 +485,3 @@
 </body>
 
 </html>
-
