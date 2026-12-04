@@ -17,6 +17,17 @@ const userIDKey contextKey = "userID"
 func AuthMiddleware(jwtSecretKey string, required bool, authService *auth.Service) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if apiKey := r.Header.Get("X-API-Key"); apiKey != "" {
+				userID, err := authService.GetUserIDByAPIKey(r.Context(), apiKey)
+				if err != nil {
+					http.Error(w, "invalid api key", http.StatusUnauthorized)
+					return
+				}
+				r = r.WithContext(context.WithValue(r.Context(), userIDKey, userID))
+				next.ServeHTTP(w, r)
+				return
+			}
+
 			token, err := extractBearerToken(r.Header)
 			if err != nil {
 				if !required {
@@ -32,14 +43,6 @@ func AuthMiddleware(jwtSecretKey string, required bool, authService *auth.Servic
 			if err != nil {
 				http.Error(w, err.Error(), http.StatusUnauthorized)
 				return
-			}
-
-			if apiKey := r.Header.Get("X-API-Key"); apiKey != "" {
-				userID, err = authService.GetUserIDByAPIKey(r.Context(), apiKey)
-				if err != nil {
-					http.Error(w, "invalid api key", http.StatusUnauthorized)
-					return
-				}
 			}
 
 			r = r.WithContext(context.WithValue(r.Context(), userIDKey, userID))
