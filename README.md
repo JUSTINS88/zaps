@@ -28,7 +28,7 @@ go install github.com/JUSTINS88/zaps/cmd/zaps@latest
 ```
 
 ## Project Structure
-- `cmd/zapsd` — HTTP server (`POST /api/links`, `POST /api/key`, `POST /register`, `POST /login`, `GET /api/links/{slug}/stats`, `GET /api/links/count`, `GET /{slug}`)
+- `cmd/zapsd` — HTTP server (`POST /api/links`, `POST /api/key`, `POST /register`, `POST /login`, `POST /refresh`, `GET /dashboard/history`, `GET /api/links/{slug}/stats`, `GET /api/links/count`, `GET /{slug}`)
 - `cmd/zaps` — CLI client
 - `internal/auth` — User registration, login, JWT, refresh tokens, and API key hashing
 - `internal/analytics` — User link history queries sorted by creation date or click count
@@ -61,6 +61,7 @@ go install github.com/JUSTINS88/zaps/cmd/zaps@latest
 ## API
 - `POST /register` — Create a user account (`{"email", "password"}`)
 - `POST /login` — Authenticate and receive `access_token` + `Login-Session` cookie
+- `POST /refresh` — Exchange `Login-Session` refresh token cookie for a new `access_token`
 - `POST /api/key` — Generate or regenerate your CLI API key (requires `Authorization: Bearer <jwt>`)
 - `GET /dashboard/history` — Get authenticated user's shortened link history (optional `?clicks=1` to sort by clicks)
 - `POST /api/links` — Create a short link (optional `Authorization: Bearer <jwt>` or `X-API-Key: <api_key>`)
