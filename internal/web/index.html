@@ -4,25 +4,22 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>zaps — shorten links from your terminal & web</title>
+    <title>zaps — shorten links from your terminal</title>
     <link rel="icon" href="/zaps-mark.svg" type="image/svg+xml">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
         rel="stylesheet">
     <style>
         :root {
-            --bg: #ffffff;
-            --surface: #fafafa;
-            --surface-hover: #f4f4f5;
-            --border: #e5e7eb;
-            --border-strong: #d1d5db;
-            --text: #111827;
-            --muted: #6b7280;
-            --accent: #0284c7;
-            --green: #16a34a;
-            --red: #dc2626;
+            --bg: #0c0c0c;
+            --surface: #141414;
+            --border: #242424;
+            --text: #ededed;
+            --muted: #888888;
+            --accent: #38bdf8;
+            --green: #4ade80;
         }
 
         * {
@@ -33,244 +30,188 @@
 
         body {
             background-color: var(--bg);
-            background-image: linear-gradient(to right, #f3f4f6 1px, transparent 1px),
-                linear-gradient(to bottom, #f3f4f6 1px, transparent 1px);
-            background-size: 40px 40px;
             color: var(--text);
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            line-height: 1.6;
+            line-height: 1.65;
             -webkit-font-smoothing: antialiased;
+            padding: 4rem 1.5rem;
         }
 
-        .navbar-wrap {
-            position: sticky;
-            top: 0;
-            z-index: 20;
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(10px);
-            border-bottom: 1px solid var(--border);
+        .container {
+            max-width: 640px;
+            margin: 0 auto;
         }
 
         header {
-            max-width: 960px;
-            margin: 0 auto;
-            padding: 0.9rem 1.5rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
+            margin-bottom: 3.5rem;
         }
 
         .brand {
             display: inline-flex;
             align-items: center;
             gap: 0.55rem;
-            font-weight: 700;
-            font-size: 1.15rem;
-            letter-spacing: -0.03em;
-            color: var(--text);
-            text-decoration: none;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+            font-size: 1.1rem;
+            letter-spacing: -0.02em;
         }
 
-        nav {
-            display: flex;
-            align-items: center;
-            gap: 0.65rem;
+        .brand span {
+            color: var(--muted);
         }
 
-        nav a.nav-link {
+        nav a {
             color: var(--muted);
             text-decoration: none;
             font-size: 0.875rem;
-            font-weight: 500;
-            padding: 0.4rem 0.7rem;
-            border-radius: 8px;
-            transition: color 0.15s ease, background-color 0.15s ease;
+            margin-left: 1.25rem;
+            transition: color 0.15s ease;
         }
 
-        nav a.nav-link:hover {
+        nav a:hover {
             color: var(--text);
-            background-color: var(--surface-hover);
-        }
-
-        nav a.btn-nav-outline {
-            color: var(--text);
-            text-decoration: none;
-            font-size: 0.85rem;
-            font-weight: 500;
-            padding: 0.42rem 0.85rem;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            background: #ffffff;
-            transition: border-color 0.15s ease, background-color 0.15s ease;
-        }
-
-        nav a.btn-nav-outline:hover {
-            border-color: var(--border-strong);
-            background: var(--surface);
-        }
-
-        nav a.btn-nav-solid {
-            color: #ffffff;
-            text-decoration: none;
-            font-size: 0.85rem;
-            font-weight: 500;
-            padding: 0.44rem 0.9rem;
-            border-radius: 8px;
-            background: #111827;
-            transition: opacity 0.15s ease;
-        }
-
-        nav a.btn-nav-solid:hover {
-            opacity: 0.88;
-        }
-
-        .container {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 4.25rem 1.5rem 3.5rem;
-        }
-
-        .hero {
-            text-align: center;
-            margin-bottom: 2.5rem;
-        }
-
-        .pill-badge {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            font-size: 0.78rem;
-            font-weight: 500;
-            color: var(--muted);
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 999px;
-            padding: 0.28rem 0.85rem;
-            margin-bottom: 1.25rem;
-            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
-        }
-
-        .pill-badge strong {
-            color: var(--text);
-            font-weight: 600;
         }
 
         h1 {
-            font-size: clamp(2rem, 5vw, 2.85rem);
-            font-weight: 700;
-            letter-spacing: -0.04em;
-            line-height: 1.12;
-            margin-bottom: 0.9rem;
-            color: var(--text);
+            font-size: 1.75rem;
+            font-weight: 600;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.75rem;
         }
 
         .subtitle {
             color: var(--muted);
-            font-size: 1.02rem;
-            max-width: 520px;
-            margin: 0 auto;
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
         }
 
-        .shortener-card {
-            background: #ffffff;
+        .live-counter {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+            padding: 1.25rem 1rem;
+            margin-bottom: 2rem;
+            background-color: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 1.5rem;
-            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
-            margin-bottom: 1.5rem;
+            border-radius: 8px;
         }
 
+        .live-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 2.25rem;
+            font-weight: 600;
+            color: var(--green);
+            line-height: 1.1;
+            letter-spacing: -0.03em;
+        }
+
+        .live-label {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.78rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        /* Quick Web Shortener Form */
         .shorten-box {
             display: flex;
             flex-direction: column;
-            gap: 0.9rem;
+            gap: 0.85rem;
+            margin-bottom: 1rem;
         }
 
-        .field-label {
-            display: block;
-            font-size: 0.8rem;
-            font-weight: 500;
+        .hero-prompt {
+            font-size: 0.9rem;
             color: var(--muted);
-            margin-bottom: 0.35rem;
+            margin-bottom: -0.45rem;
+        }
+
+        .slug-row {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
 
         input {
-            width: 100%;
-            background-color: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 8px;
+            background-color: transparent;
+            border: none;
+            border-bottom: 1px solid var(--border);
+            border-radius: 0;
             color: var(--text);
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            font-size: 0.95rem;
-            padding: 0.7rem 0.9rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            padding: 0.55rem 0.15rem;
             outline: none;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+            transition: border-color 0.2s ease;
         }
 
         input:focus {
-            border-color: #111827;
-            box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
+            border-bottom-color: var(--green);
         }
 
-        .bottom-row {
-            display: flex;
-            gap: 0.75rem;
-            align-items: flex-end;
+        input[name="url"] {
+            width: 100%;
+            border-bottom: none;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            font-size: 2rem;
+            font-weight: 600;
+            letter-spacing: -0.03em;
+            padding: 0.15rem 0;
+            line-height: 1.25;
         }
 
-        .slug-wrap {
-            flex: 1;
+        input[name="url"]::placeholder {
+            color: #555555;
         }
 
         .slug-group {
+            flex: 1;
             display: flex;
             align-items: center;
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            background: #ffffff;
-            overflow: hidden;
-            transition: border-color 0.15s ease, box-shadow 0.15s ease;
-        }
-
-        .slug-group:focus-within {
-            border-color: #111827;
-            box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.08);
+            gap: 0;
         }
 
         .slug-prefix {
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.85rem;
-            color: var(--muted);
-            background: var(--surface);
-            border-right: 1px solid var(--border);
-            padding: 0.7rem 0.8rem;
+            font-size: 1.5rem;
+            font-weight: 500;
+            color: var(--text);
             white-space: nowrap;
             user-select: none;
         }
 
-        .slug-group input {
-            border: none;
-            border-radius: 0;
-            box-shadow: none !important;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.88rem;
+        input[name="slug"] {
+            flex: 1;
+            min-width: 120px;
+            border-bottom: none;
+            font-size: 1.5rem;
+            padding: 0.25rem 0;
         }
 
         button.submit {
-            background-color: #111827;
-            color: #ffffff;
+            align-self: flex-start;
+            margin-top: 0.5rem;
+            background-color: var(--text);
+            color: var(--bg);
             border: none;
-            border-radius: 8px;
+            border-radius: 999px;
             font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            font-size: 0.9rem;
-            font-weight: 500;
-            padding: 0.74rem 1.4rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            padding: 0.75rem 2rem;
             cursor: pointer;
-            white-space: nowrap;
-            transition: opacity 0.15s ease, transform 0.1s ease;
+            transition: transform 0.15s ease, opacity 0.15s ease;
         }
 
         button.submit:hover {
+            transform: translateY(-1px);
             opacity: 0.9;
         }
 
@@ -283,165 +224,142 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 0.75rem;
             font-family: 'JetBrains Mono', monospace;
-            font-size: 0.82rem;
-            margin-top: 1rem;
-        }
-
-        .result-row:empty {
-            display: none;
-        }
-
-        .copy-btn {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            color: var(--text);
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            font-size: 0.78rem;
-            font-weight: 500;
-            padding: 0.35rem 0.7rem;
-            border-radius: 6px;
-            cursor: pointer;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
-        }
-
-        .copy-btn:hover {
-            background: var(--surface-hover);
-            border-color: var(--border-strong);
-        }
-
-        .qr-box {
-            display: none;
-            margin-top: 1rem;
-            padding: 1rem;
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1rem;
-            flex-wrap: wrap;
+            font-size: 0.8rem;
+            min-height: 1.6rem;
+            margin-bottom: 2.75rem;
         }
 
         .divider {
             border: none;
             border-top: 1px solid var(--border);
-            margin: 3rem 0 2.5rem;
+            margin-bottom: 2.5rem;
         }
 
         .cli-header {
-            margin-bottom: 1.25rem;
+            margin-bottom: 1.75rem;
         }
 
         .cli-header h2 {
-            font-size: 1.25rem;
+            font-size: 1.2rem;
             font-weight: 600;
             letter-spacing: -0.02em;
-            margin-bottom: 0.25rem;
+            margin-bottom: 0.35rem;
         }
 
         .cli-header p {
             color: var(--muted);
-            font-size: 0.92rem;
+            font-size: 0.875rem;
         }
 
         .section-title {
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.75rem;
-            font-weight: 500;
             text-transform: uppercase;
-            letter-spacing: 0.06em;
+            letter-spacing: 0.08em;
             color: var(--muted);
-            margin: 1.5rem 0 0.5rem;
+            margin-bottom: 0.75rem;
         }
 
         .terminal {
-            background: #111827;
-            color: #f9fafb;
-            border-radius: 10px;
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
             overflow: hidden;
-            margin-bottom: 1.25rem;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            margin-bottom: 2rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.825rem;
         }
 
         .terminal-header {
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            padding: 0.55rem 0.9rem;
-            background: #1f2937;
-            font-family: 'JetBrains Mono', monospace;
+            justify-content: space-between;
+            padding: 0.6rem 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--muted);
             font-size: 0.75rem;
-            color: #9ca3af;
         }
 
         .dots {
             display: flex;
-            gap: 0.35rem;
+            gap: 6px;
         }
 
         .dot {
             width: 9px;
             height: 9px;
             border-radius: 50%;
-            background: #4b5563;
-        }
-
-        .terminal .copy-btn {
-            background: #374151;
-            border-color: #4b5563;
-            color: #f9fafb;
-            font-size: 0.72rem;
-            padding: 0.2rem 0.55rem;
-        }
-
-        .terminal .copy-btn:hover {
-            background: #4b5563;
+            background-color: #2e2e2e;
         }
 
         .terminal-body {
-            padding: 0.9rem 1rem;
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.82rem;
-            line-height: 1.65;
+            padding: 1.1rem 1.2rem;
             overflow-x: auto;
         }
 
+        .line {
+            margin-bottom: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .line:last-child {
+            margin-bottom: 0;
+        }
+
         .prompt {
-            color: #4ade80;
-            margin-right: 0.5rem;
+            color: var(--green);
             user-select: none;
+            margin-right: 0.5rem;
         }
 
         .flag {
-            color: #38bdf8;
+            color: var(--accent);
+        }
+
+        .output {
+            color: var(--muted);
+            padding-left: 1.1rem;
         }
 
         .output a {
-            color: #93c5fd;
-            text-decoration: none;
+            color: var(--text);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .copy-btn {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            padding: 0.2rem 0.55rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .copy-btn:hover {
+            color: var(--text);
+            border-color: #444;
         }
 
         .features {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 1rem;
+            border-top: 1px solid var(--border);
+            padding-top: 2rem;
             margin-top: 2.5rem;
-        }
-
-        .feature {
-            background: #ffffff;
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 1.2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 3rem;
         }
 
         .feature h3 {
-            font-size: 0.95rem;
-            font-weight: 600;
-            margin-bottom: 0.35rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 0.25rem;
         }
 
         .feature p {
@@ -449,40 +367,36 @@
             color: var(--muted);
         }
 
-        .feature code {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.78rem;
-            background: var(--surface-hover);
-            padding: 0.1rem 0.35rem;
-            border-radius: 4px;
-            color: var(--text);
-        }
-
         footer {
-            margin-top: 3.5rem;
-            padding-top: 1.5rem;
             border-top: 1px solid var(--border);
+            padding-top: 1.5rem;
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 0.75rem;
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             color: var(--muted);
+            font-family: 'JetBrains Mono', monospace;
         }
 
         footer a {
-            color: var(--text);
+            color: var(--muted);
             text-decoration: none;
-            font-weight: 500;
         }
 
         footer a:hover {
-            text-decoration: underline;
+            color: var(--text);
         }
 
-        @media (max-width: 600px) {
-            .bottom-row {
+        @media (max-width: 540px) {
+            input[name="url"] {
+                font-size: 1.45rem;
+            }
+
+            .slug-prefix,
+            input[name="slug"] {
+                font-size: 1.15rem;
+            }
+
+            .slug-row {
                 flex-direction: column;
                 align-items: stretch;
             }
@@ -495,66 +409,54 @@
 </head>
 
 <body>
-    <div class="navbar-wrap">
+    <div class="container">
         <header>
-            <a href="/" class="brand">
-                <svg width="34" height="20" viewBox="24 48 192 104" fill="none" xmlns="http://www.w3.org/2000/svg"
+            <div class="brand">
+                <svg width="38" height="22" viewBox="24 48 192 104" fill="none" xmlns="http://www.w3.org/2000/svg"
                     aria-hidden="true">
                     <path
                         d="M76.4 146H74A46 46 0 0 1 74 54H154.6L106.6 134H166A34 34 0 0 0 166 66H156.4L163.6 54H166A46 46 0 0 1 166 146H85.4L133.4 66H74A34 34 0 0 0 74 134H83.6Z"
                         fill="currentColor" />
                 </svg>
                 zaps
-            </a>
+            </div>
             <nav>
-                <a href="/stats" class="nav-link">Stats</a>
-                <a href="/login" id="loginNav" class="btn-nav-outline">Log in</a>
-                <a href="/register" id="registerNav" class="btn-nav-solid">Sign up</a>
-                <a href="/dashboard" id="profileNav" class="btn-nav-outline" style="display:none;">Dashboard</a>
-                <a href="#" id="logoutNav" class="nav-link" style="display:none;">Log out</a>
+                <a href="/stats">stats</a>
+                <a href="/login" id="loginNav">login</a>
+                <a href="/dashboard" id="profileNav" style="display:none;">dashboard</a>
+                <a href="#" id="logoutNav" style="display:none;">logout</a>
             </nav>
         </header>
-    </div>
 
-    <div class="container">
         <main>
-            <div class="hero">
-                <div class="pill-badge" id="totalLinksBadge" style="display:none;">
-                    <strong id="totalLinksCount">0</strong> links shortened and counting
+            <h1>Shorten links without leaving your terminal.</h1>
+            <p class="subtitle">
+                Try it instantly below, or install the CLI to shorten URLs straight from your shell. No accounts, no
+                tracking bloat.
+            </p>
+
+            <form class="shorten-box" id="webForm">
+                <label class="hero-prompt" for="urlInput">Paste your long URL...</label>
+                <input id="urlInput" type="url" name="url" placeholder="https://example.com/very-long-path" required />
+                <div class="slug-group">
+                    <span class="slug-prefix">zaps.my.id/</span>
+                    <input type="text" name="slug" placeholder="custom (optional)" />
                 </div>
-                <h1>Shorten links without leaving your terminal.</h1>
-                <p class="subtitle">
-                    Create clean short links with custom slugs, QR codes, and real-time click analytics — from the web or your CLI.
-                </p>
+                <button type="submit" class="submit" id="submitBtn">zaps</button>
+            </form>
+            <div class="result-row" id="result"></div>
+            <div id="qrBox"
+                style="display:none; margin-bottom:2rem; padding:1rem; background:var(--surface); border:1px solid var(--border); border-radius:8px; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap;">
+                <canvas id="qrCanvas" style="width:200px; height:200px; border-radius:6px; background:#ffffff;"></canvas>
+                <div style="display:flex; flex-direction:column; gap:0.5rem; align-items:flex-start;">
+                    <span style="font-family:'JetBrains Mono',monospace; font-size:0.8rem; color:var(--muted);">QR Code
+                        with zaps mark</span>
+                    <button type="button" class="copy-btn" id="downloadQrBtn">download png</button>
+                </div>
             </div>
-
-            <div class="shortener-card">
-                <form class="shorten-box" id="webForm">
-                    <div>
-                        <label class="field-label" for="urlInput">Destination URL</label>
-                        <input id="urlInput" type="url" name="url" placeholder="https://example.com/very-long-path" required />
-                    </div>
-                    <div class="bottom-row">
-                        <div class="slug-wrap">
-                            <label class="field-label" for="slugInput">Custom slug (optional)</label>
-                            <div class="slug-group">
-                                <span class="slug-prefix">zaps.my.id/</span>
-                                <input id="slugInput" type="text" name="slug" placeholder="my-link" />
-                            </div>
-                        </div>
-                        <button type="submit" class="submit" id="submitBtn">Shorten link</button>
-                    </div>
-                </form>
-
-                <div class="result-row" id="result"></div>
-
-                <div class="qr-box" id="qrBox">
-                    <canvas id="qrCanvas" style="width:180px; height:180px; border-radius:8px; background:#ffffff; border:1px solid var(--border);"></canvas>
-                    <div style="display:flex; flex-direction:column; gap:0.5rem; align-items:flex-start;">
-                        <span style="font-size:0.82rem; color:var(--muted);">QR Code with zaps mark</span>
-                        <button type="button" class="copy-btn" id="downloadQrBtn">Download PNG</button>
-                    </div>
-                </div>
+            <div class="live-counter" id="totalLinksBadge" style="display:none;">
+                <span class="live-number" id="totalLinksCount">0</span>
+                <span class="live-label">links created</span>
             </div>
 
             <hr class="divider" />
@@ -572,7 +474,8 @@
                         onclick="copyText('go install github.com/JUSTINS88/zaps/cmd/zaps@latest', this)">copy</button>
                 </div>
                 <div class="terminal-body">
-                    <div class="line"><span class="prompt">$</span>go install github.com/JUSTINS88/zaps/cmd/zaps@latest</div>
+                    <div class="line"><span class="prompt">$</span>go install github.com/JUSTINS88/zaps/cmd/zaps@latest
+                    </div>
                 </div>
             </div>
 
@@ -583,10 +486,11 @@
                     <span>zsh</span>
                 </div>
                 <div class="terminal-body">
-                    <div class="line"><span class="prompt">$</span>zaps https://github.com/JUSTINS88/zaps <span class="flag">-s</span> repo</div>
+                    <div class="line"><span class="prompt">$</span>zaps https://github.com/JUSTINS88/zaps <span
+                            class="flag">-s</span> repo</div>
                     <div class="line output">→ <a href="#">https://zaps.my.id/repo</a></div>
                     <br />
-                    <div class="line"><span class="prompt">$</span>zaps https://justinsep.me <span class="flag">-q</span></div>
+                    <div class="line"><span class="prompt">$</span>zaps https://justinsep.me</div>
                     <div class="line output">→ <a href="#">https://zaps.my.id/qGYKmP</a></div>
                 </div>
             </div>
@@ -594,30 +498,34 @@
             <div class="features">
                 <div class="feature">
                     <h3>Custom Slugs &amp; QR Codes</h3>
-                    <p>Pass <code>-s</code> / <code>--slug</code> for readable aliases, <code>-q</code> to print a QR code
+                    <p>Pass <code>-s</code> / <code>--slug</code> for readable aliases, <code>-q</code> to print a QR
+                        code
                         in your terminal, or <code>-S</code> to save it as PNG.</p>
                 </div>
                 <div class="feature">
                     <h3>Live Click Analytics</h3>
                     <p>Track clicks on every shortened link in real time and inspect destination details on the
-                        <code>/stats</code> page.</p>
+                        <code>/stats</code> page.
+                    </p>
                 </div>
                 <div class="feature">
                     <h3>Optional Accounts</h3>
-                    <p>Shorten links anonymously right away, or sign in with JWT-backed accounts to manage links in your
-                        <code>/dashboard</code>.</p>
+                    <p>Shorten links anonymously right away, or sign in with JWT-backed accounts to associate links
+                        with your profile.</p>
                 </div>
                 <div class="feature">
                     <h3>Cached &amp; PostgreSQL Backed</h3>
                     <p>Hot slugs are served from an in-memory cache and backed by Go <code>net/http</code>,
-                        <code>sqlc</code>, and PostgreSQL.</p>
+                        <code>sqlc</code>, and PostgreSQL.
+                    </p>
                 </div>
             </div>
         </main>
 
         <footer>
-            <span>v1.3.0 · <a href="https://github.com/JUSTINS88/zaps" target="_blank">GitHub</a> · <a href="https://justinsep.me/blog" target="_blank">Blog</a></span>
-            <span>Built by <a href="https://justinsep.me" target="_blank">Justin Sepvian</a></span>
+            <span>v1.3.0 · <a href="https://github.com/JUSTINS88/zaps" target="_blank">github</a> · <a
+                    href="https://justinsep.me/blog" target="_blank">blog</a></span>
+            <span>built by <a href="https://justinsep.me" target="_blank">Justin Sepvian</a></span>
         </footer>
     </div>
 
@@ -626,7 +534,7 @@
         function copyText(text, btn) {
             navigator.clipboard.writeText(text);
             const original = btn.textContent;
-            btn.textContent = 'Copied';
+            btn.textContent = 'copied';
             setTimeout(() => btn.textContent = original, 1500);
         }
 
@@ -640,12 +548,19 @@
             copyText(url, btn);
         }
 
+        function generateWebKey() {
+            if (window.crypto && crypto.randomUUID) {
+                return `web-${crypto.randomUUID()}`;
+            }
+            return `web-${Math.random().toString(36).slice(2)}-${Date.now()}`;
+        }
+
         let totalLinks = null;
 
         function renderTotalLinks() {
             if (totalLinks === null) return;
             document.getElementById('totalLinksCount').textContent = totalLinks.toLocaleString();
-            document.getElementById('totalLinksBadge').style.display = 'inline-flex';
+            document.getElementById('totalLinksBadge').style.display = 'flex';
         }
 
         async function loadTotalLinks() {
@@ -657,7 +572,7 @@
                     totalLinks = data.total_links;
                     renderTotalLinks();
                 }
-            } catch (_) {}
+            } catch (_) { }
         }
 
         loadTotalLinks();
@@ -665,7 +580,6 @@
         function syncAuthNav() {
             const hasToken = Boolean(localStorage.getItem('zaps_access_token'));
             document.getElementById('loginNav').style.display = hasToken ? 'none' : '';
-            document.getElementById('registerNav').style.display = hasToken ? 'none' : '';
             document.getElementById('profileNav').style.display = hasToken ? '' : 'none';
             document.getElementById('logoutNav').style.display = hasToken ? '' : 'none';
         }
@@ -678,6 +592,53 @@
 
         syncAuthNav();
 
+        // Typing placeholder animation helper
+        function startTypingPlaceholder(el, examples) {
+            let exIdx = 0, charIdx = 0, deleting = false;
+
+            function tick() {
+                if (document.activeElement === el || el.value) {
+                    setTimeout(tick, 400);
+                    return;
+                }
+                const word = examples[exIdx];
+                if (!deleting) {
+                    charIdx++;
+                    el.placeholder = word.slice(0, charIdx) + '|';
+                    if (charIdx === word.length) {
+                        deleting = true;
+                        setTimeout(tick, 1400);
+                        return;
+                    }
+                    setTimeout(tick, 55);
+                } else {
+                    charIdx--;
+                    el.placeholder = word.slice(0, charIdx) + '|';
+                    if (charIdx === 0) {
+                        deleting = false;
+                        exIdx = (exIdx + 1) % examples.length;
+                        setTimeout(tick, 350);
+                        return;
+                    }
+                    setTimeout(tick, 28);
+                }
+            }
+            tick();
+        }
+
+        startTypingPlaceholder(document.querySelector('input[name="url"]'), [
+            'https://github.com/JUSTINS88/zaps',
+            'https://justinsep.me/blog',
+            'https://example.com/very-long-path'
+        ]);
+
+        startTypingPlaceholder(document.querySelector('input[name="slug"]'), [
+            'repo',
+            'my-blog',
+            'promo',
+            'custom'
+        ]);
+
         async function renderQRWithLogo(url) {
             const qrBox = document.getElementById('qrBox');
             const canvas = document.getElementById('qrCanvas');
@@ -687,7 +648,7 @@
                 width: 400,
                 margin: 2,
                 errorCorrectionLevel: 'H',
-                color: { dark: '#111827', light: '#ffffff' }
+                color: { dark: '#0c0c0c', light: '#ffffff' }
             });
             canvas.style.width = '180px';
             canvas.style.height = '180px';
@@ -708,7 +669,7 @@
                 ctx.roundRect(x - 6, y - 6, badgeW + 12, badgeH + 12, 16);
                 ctx.fill();
 
-                ctx.fillStyle = '#111827';
+                ctx.fillStyle = '#0c0c0c';
                 ctx.beginPath();
                 ctx.roundRect(x, y, badgeW, badgeH, 12);
                 ctx.fill();
@@ -734,8 +695,8 @@
             const form = e.target;
 
             submitBtn.disabled = true;
-            resBox.style.color = '#6b7280';
-            resBox.innerHTML = '<span>Creating short link...</span>';
+            resBox.style.color = '#888888';
+            resBox.innerHTML = '<span>creating...</span>';
 
             try {
                 const headers = { 'Content-Type': 'application/json' };
@@ -749,7 +710,8 @@
                     headers,
                     body: JSON.stringify({
                         original_link: form.url.value.trim(),
-                        slug: form.slug.value.trim()
+                        slug: form.slug.value.trim(),
+                        machine_key: generateWebKey()
                     })
                 });
 
@@ -765,11 +727,11 @@
                 const shortUrl = data.short_url;
                 const createdSlug = new URL(shortUrl).pathname.replace(/^\/+/, '');
                 resBox.innerHTML = `
-          <span style="color:#16a34a;font-weight:500;">✓ <a href="${shortUrl}" target="_blank" style="color:#111827;text-underline-offset:3px;">${shortUrl}</a></span>
+          <span style="color:#4ade80">✓ <a href="${shortUrl}" target="_blank" style="color:#ededed;text-underline-offset:3px;">${shortUrl}</a></span>
           <span style="display:flex;gap:0.4rem;">
-            <a href="/stats?slug=${encodeURIComponent(createdSlug)}" class="copy-btn" style="text-decoration:none;">Stats</a>
-            <button type="button" class="copy-btn" onclick="shareLink('${shortUrl}', this)">Share</button>
-            <button type="button" class="copy-btn" onclick="copyText('${shortUrl}', this)">Copy</button>
+            <a href="/stats?slug=${encodeURIComponent(createdSlug)}" class="copy-btn" style="text-decoration:none;">stats</a>
+            <button type="button" class="copy-btn" onclick="shareLink('${shortUrl}', this)">share</button>
+            <button type="button" class="copy-btn" onclick="copyText('${shortUrl}', this)">copy link</button>
           </span>
         `;
                 renderQRWithLogo(shortUrl);
@@ -779,7 +741,7 @@
                     renderTotalLinks();
                 }
             } catch (err) {
-                resBox.style.color = '#dc2626';
+                resBox.style.color = '#f87171';
                 resBox.innerHTML = `<span>✗ ${err.message}</span>`;
             } finally {
                 submitBtn.disabled = false;
