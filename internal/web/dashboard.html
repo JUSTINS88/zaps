@@ -324,9 +324,36 @@
     </div>
 
     <script>
-        const token = localStorage.getItem('zaps_access_token');
+        let token = localStorage.getItem('zaps_access_token');
         if (!token) {
             window.location.href = '/login';
+        }
+
+        async function refreshAccessToken() {
+            const res = await fetch('/refresh', { method: 'POST' });
+            if (!res.ok) return null;
+            const data = await res.json();
+            if (data.access_token) {
+                token = data.access_token;
+                localStorage.setItem('zaps_access_token', token);
+                return token;
+            }
+            return null;
+        }
+
+        async function authFetch(url, options = {}) {
+            const headers = { ...(options.headers || {}), 'Authorization': `Bearer ${token}` };
+            let res = await fetch(url, { ...options, headers });
+            if (res.status === 401) {
+                const newToken = await refreshAccessToken();
+                if (newToken) {
+                    res = await fetch(url, {
+                        ...options,
+                        headers: { ...(options.headers || {}), 'Authorization': `Bearer ${newToken}` }
+                    });
+                }
+            }
+            return res;
         }
 
         document.getElementById('logoutBtn').addEventListener('click', (e) => {
@@ -346,10 +373,7 @@
             statusEl.textContent = 'generating...';
 
             try {
-                const res = await fetch('/api/key', {
-                    method: 'POST',
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
+                const res = await authFetch('/api/key', { method: 'POST' });
 
                 if (res.status === 401) {
                     localStorage.removeItem('zaps_access_token');
@@ -398,9 +422,7 @@
 
             try {
                 const url = byClicks ? '/dashboard/history?clicks=1' : '/dashboard/history';
-                const res = await fetch(url, {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
+                const res = await authFetch(url);
 
                 if (res.status === 401) {
                     localStorage.removeItem('zaps_access_token');

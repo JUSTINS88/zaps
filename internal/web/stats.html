@@ -246,7 +246,19 @@
                 if (token) {
                     headers['Authorization'] = `Bearer ${token}`;
                 }
-                const res = await fetch(`/api/links/${encodeURIComponent(slug)}/stats`, { headers });
+                let res = await fetch(`/api/links/${encodeURIComponent(slug)}/stats`, { headers });
+                if (res.status === 401 && token) {
+                    const refreshRes = await fetch('/refresh', { method: 'POST' });
+                    if (refreshRes.ok) {
+                        const refreshData = await refreshRes.json();
+                        if (refreshData.access_token) {
+                            localStorage.setItem('zaps_access_token', refreshData.access_token);
+                            res = await fetch(`/api/links/${encodeURIComponent(slug)}/stats`, {
+                                headers: { 'Authorization': `Bearer ${refreshData.access_token}` }
+                            });
+                        }
+                    }
+                }
                 const data = await res.json();
                 if (!res.ok) throw new Error(data.error || 'Slug not found');
 
