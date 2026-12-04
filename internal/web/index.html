@@ -716,8 +716,26 @@
                 });
 
                 if (res.status === 401 && token) {
-                    localStorage.removeItem('zaps_access_token');
-                    syncAuthNav();
+                    const refreshRes = await fetch('/refresh', { method: 'POST' });
+                    if (refreshRes.ok) {
+                        const refreshData = await refreshRes.json();
+                        if (refreshData.access_token) {
+                            localStorage.setItem('zaps_access_token', refreshData.access_token);
+                            headers['Authorization'] = `Bearer ${refreshData.access_token}`;
+                            res = await fetch('/api/links', {
+                                method: 'POST',
+                                headers,
+                                body: JSON.stringify({
+                                    original_link: form.url.value.trim(),
+                                    slug: form.slug.value.trim()
+                                })
+                            });
+                        }
+                    }
+                    if (res.status === 401) {
+                        localStorage.removeItem('zaps_access_token');
+                        syncAuthNav();
+                    }
                 }
 
                 const data = await res.json();

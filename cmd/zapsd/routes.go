@@ -37,6 +37,7 @@ func (app *Application) Routes() http.Handler {
 	mux.HandleFunc("POST /login", app.LoginHandler)
 	mux.Handle("POST /api/key", requiredAuth(http.HandlerFunc(app.SetUserAPIKey)))
 	mux.Handle("GET /dashboard/history", requiredAuth(http.HandlerFunc(app.GetUserLinksHistory)))
+	mux.HandleFunc("POST /api/refresh-token", app.RefreshTokenHandler)
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Host == "s.justinsep.me" {
