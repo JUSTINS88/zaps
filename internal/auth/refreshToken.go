@@ -18,7 +18,7 @@ func (s *Service) CheckUserRefreshToken(ctx context.Context, refreshToken, jwtSe
 		return "", errors.New("Refresh Token Not Found")
 	}
 
-	newAccessToken, err := MakeAccessToken(userID.ID, jwtSecretKey, 15*time.Minute)
+	newAccessToken, err := MakeAccessToken(userID, jwtSecretKey, 15*time.Minute)
 	if err != nil {
 		return "", err
 	}

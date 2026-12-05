@@ -39,24 +39,17 @@ func (q *Queries) CreateRefreshToken(ctx context.Context, arg CreateRefreshToken
 }
 
 const getUserFromRefreshToken = `-- name: GetUserFromRefreshToken :one
-SELECT users.created_at, users.id, users.email, users.password_hash, users.api_key_hash FROM users
-JOIN refresh_tokens ON users.id = refresh_tokens.user_id
-WHERE refresh_tokens.token = $1
-  AND refresh_tokens.revoked_at IS NULL
-  AND refresh_tokens.expires_at > NOW()
+SELECT user_id FROM refresh_tokens
+WHERE token = $1
+  AND revoked_at IS NULL
+  AND expires_at > NOW()
 `
 
-func (q *Queries) GetUserFromRefreshToken(ctx context.Context, token string) (User, error) {
+func (q *Queries) GetUserFromRefreshToken(ctx context.Context, token string) (uuid.UUID, error) {
 	row := q.db.QueryRowContext(ctx, getUserFromRefreshToken, token)
-	var i User
-	err := row.Scan(
-		&i.CreatedAt,
-		&i.ID,
-		&i.Email,
-		&i.PasswordHash,
-		&i.ApiKeyHash,
-	)
-	return i, err
+	var user_id uuid.UUID
+	err := row.Scan(&user_id)
+	return user_id, err
 }
 
 const revokeRefreshToken = `-- name: RevokeRefreshToken :exec
