@@ -1,91 +1,234 @@
 # zaps
 
-A minimal URL shortener built with Go, PostgreSQL, and `sqlc` — usable from both the terminal (CLI) and a lightweight embedded web UI.
+A fast, minimal URL shortener built with Go and PostgreSQL — usable from both your terminal (CLI) and a lightweight web UI.
 
-Live demo: [zaps.my.id](https://zaps.my.id)
+**Live demo:** [zaps.my.id](https://zaps.my.id)
+
+---
+
+## Table of Contents
+
+- [About](#about)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Architecture](#architecture)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Configuration](#configuration)
+- [API Reference](#api-reference)
+- [Security](#security)
+- [Benchmark](#benchmark)
+- [Contributing](#contributing)
+- [Roadmap](#roadmap)
+- [License](#license)
+- [Author](#author)
+
+---
+
+## About
+
+`zaps` was built for developers who spend most of their time in the terminal and want a quick way to shorten links, generate QR codes, and track clicks without switching context. It works anonymously out of the box, with optional accounts for managing link history and personal CLI API keys.
+
+---
 
 ## Features
-- Shorten URLs with custom or auto-generated 6-character slugs
-- Destination preview page before leaving `zaps.my.id` so visitors can inspect the target URL
-- Public link stats page (`/stats`) to view total clicks and link metadata
-- Optional user accounts (`/register`, `/login`, `/dashboard`) with JWT + refresh tokens
-- Personal link history in `/dashboard` (`GET /dashboard/history`) with sorting by newest or most clicks
-- Personal CLI API key (`POST /api/key`, `X-API-Key` header) stored hashed in PostgreSQL, with one-click regeneration
-- Web QR code generator with centered `zaps` mark, PNG download, and native Web Share support
-- Terminal CLI (`zaps`) with `register`, `login`, `config --apikey`, terminal QR code (`-q`), and PNG export (`-S`)
-- URL (`http`/`https` only) and slug validation to prevent invalid redirects and reserved-path conflicts
+
+- **Custom & Random Slugs** — Create readable aliases or auto-generated 7-character slugs.
+- **Destination Preview & Click Stats** — Preview target URLs before redirecting and check click counts on `/stats`.
+- **Terminal CLI** — Shorten links directly from your shell, display QR codes in the terminal, or export them as PNG.
+- **User Accounts & Dashboard** — Optional sign-up/login with personal link history (sortable by date or clicks) and one-click CLI API key generation.
+- **Web QR & Share** — Instant QR code with the `zaps` mark, PNG download, and native Web Share support.
+
+---
 
 ## Tech Stack
-- **Backend:** Go (`net/http`, `html/template`, `go:embed` single-binary web UI)
-- **Auth:** JWT access tokens, refresh tokens, Argon2/bcrypt password hashing, SHA-256 hashed API keys
-- **Database:** PostgreSQL, `sqlc`, `goose` migrations, bounded connection pooling
-- **Performance:** Thread-safe in-memory lookup cache (`sync.RWMutex`) & async click tracking
+
+- **Language & HTTP:** Go (`net/http`, `html/template`, `go:embed`)
+- **Database:** PostgreSQL, `sqlc`, `goose`
+- **Authentication:** JWT, `HttpOnly` refresh token cookies, Argon2id, SHA-256
 - **CLI:** `pflag`, `skip2/go-qrcode`
 
-## Install CLI
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+    CLI["zaps CLI (X-API-Key)"] --> API["zapsd HTTP Server"]
+    Web["Embedded Web UI (JWT + Cookie)"] --> API
+    API --> Cache["In-Memory Cache (sync.RWMutex)"]
+    API --> DB["PostgreSQL (sqlc)"]
+```
+
+- **Backend (`cmd/zapsd`)** serves both the JSON API and the embedded HTML frontend from a single binary.
+- **Hot slug lookups** are served from a thread-safe in-memory cache (`sync.RWMutex`), while click updates run asynchronously against PostgreSQL.
+- **Auth middleware** supports both `X-API-Key` (for CLI) and `Authorization: Bearer <jwt>` (for web), with automatic token refresh via `POST /refresh`.
+
+---
+
+## Project Structure
+
+```text
+.
+├── cmd/
+│   ├── zaps/           # CLI client (shorten, login, register, config, QR)
+│   └── zapsd/          # HTTP server, routes, and handlers
+├── db/
+│   ├── migrations/     # SQL schema migrations (goose)
+│   └── queries/        # SQL queries for sqlc
+├── internal/
+│   ├── analytics/      # User link history service
+│   ├── auth/           # Registration, login, JWT, refresh tokens, API keys
+│   ├── link/           # Link creation, cache, resolution, and click tracking
+│   ├── server/
+│   │   └── middleware/ # Auth middleware (X-API-Key & Bearer JWT)
+│   ├── store/          # Generated sqlc database code
+│   └── web/            # Embedded HTML pages and SVG assets
+└── sqlc.yaml
+```
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- Go 1.24+
+- PostgreSQL
+- `goose` (for running migrations)
+
+### Install CLI
+
 ```bash
 go install github.com/JUSTINS88/zaps/cmd/zaps@latest
 ```
 
-## Project Structure
-- `cmd/zapsd` — HTTP server (`POST /api/links`, `POST /api/key`, `POST /register`, `POST /login`, `POST /refresh`, `GET /dashboard/history`, `GET /api/links/{slug}/stats`, `GET /api/links/count`, `GET /{slug}`)
-- `cmd/zaps` — CLI client
-- `internal/auth` — User registration, login, JWT, refresh tokens, and API key hashing
-- `internal/analytics` — User link history queries sorted by creation date or click count
-- `internal/server/middleware` — `OptionalAuth` & `IsAuthenticated` supporting both `Authorization: Bearer <jwt>` and `X-API-Key`
-- `internal/web` — Embedded frontend (`index.html`, `stats.html`, `preview.html`, `login.html`, `register.html`, `dashboard.html`, `zaps-mark.svg`)
-- `internal/store` — `sqlc` generated database layer
-- `db/` — SQL migrations (`goose`) and queries
+### Run Server Locally
 
-## Running Locally
-1. Start PostgreSQL and run migrations in `db/migrations/`.
-2. Copy `.env.example` to `.env` and set `DB_URL` and `JWT_SECRET`.
-3. Run the server:
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/JUSTINS88/zaps.git
+   cd zaps
+   ```
+2. Run database migrations:
+   ```bash
+   goose -dir db/migrations postgres "$DB_URL" up
+   ```
+3. Start the server:
    ```bash
    go run ./cmd/zapsd
    ```
-4. Use the CLI:
-   ```bash
-   # Optional: authenticate your CLI (saves api_key to ~/.zaps.json)
-   zaps register
-   zaps login
-   # Or set an API key generated from /dashboard:
-   zaps config --apikey zaps_your_api_key
 
-   # Shorten links (works both authenticated and anonymously)
-   zaps https://example.com -s my-slug
-   zaps https://example.com -q        # print QR code in terminal
-   zaps https://example.com -q -S     # print QR code and save <slug>.png
-   ```
+### CLI Usage
 
-## API
-- `POST /register` — Create a user account (`{"email", "password"}`)
-- `POST /login` — Authenticate and receive `access_token` + `Login-Session` cookie
-- `POST /refresh` — Exchange `Login-Session` refresh token cookie for a new `access_token`
-- `POST /api/key` — Generate or regenerate your CLI API key (requires `Authorization: Bearer <jwt>`)
-- `GET /dashboard/history` — Get authenticated user's shortened link history (optional `?clicks=1` to sort by clicks)
-- `POST /api/links` — Create a short link (optional `Authorization: Bearer <jwt>` or `X-API-Key: <api_key>`)
-  ```json
-  {
-    "original_link": "https://example.com",
-    "slug": "optional-slug"
-  }
-  ```
-- `GET /api/links/{slug}/stats` — Get click count and link metadata (`404` if not found)
-- `GET /api/links/count` — Get total number of shortened links
-- `GET /{slug}` — Render destination preview page and track clicks
+```bash
+# Optional: authenticate your CLI (saves api_key to ~/.zaps.json)
+zaps register
+zaps login
+# Or set an API key generated from /dashboard:
+zaps config --apikey zaps_your_api_key
 
-## Benchmark (Local)
+# Shorten links (works both authenticated and anonymously)
+zaps https://example.com -s my-slug
+zaps https://example.com -q        # print QR code in terminal
+zaps https://example.com -q -S     # print QR code and save <slug>.png
+```
 
-Tested locally against PostgreSQL on the direct `302 Found` redirect handler using [`hey`](https://github.com/rakyll/hey):
+---
+
+## Configuration
+
+### Server (`.env`)
+
+| Variable | Description |
+| --- | --- |
+| `DB_URL` | PostgreSQL connection string |
+| `JWT_SECRET` | Secret key for signing JWT access tokens |
+
+### CLI (Environment / `~/.zaps.json`)
+
+| Variable | Description |
+| --- | --- |
+| `ZAPS_API_URL` | Override server base URL (default: `https://zaps.my.id`) |
+| `ZAPS_API_KEY` | Override API key from `~/.zaps.json` |
+
+---
+
+## API Reference
+
+| Method | Endpoint | Auth | Description |
+| --- | --- | --- | --- |
+| `POST` | `/api/links` | Optional (`Bearer` / `X-API-Key`) | Create a short link |
+| `GET` | `/api/links/{slug}/stats` | Optional (`Bearer` / `X-API-Key`) | Get click count and link metadata |
+| `GET` | `/api/links/count` | Public | Get total shortened links count |
+| `GET` | `/{slug}` | Public | Render destination preview page and track clicks |
+| `POST` | `/register` | Public | Create a user account |
+| `POST` | `/login` | Public | Sign in and receive `access_token` + `Login-Session` cookie |
+| `POST` | `/refresh` | Cookie (`Login-Session`) | Refresh expired `access_token` |
+| `POST` | `/api/key` | Required (`Bearer`) | Generate or regenerate CLI API key |
+| `GET` | `/dashboard/history` | Required (`Bearer`) | List user's links (`?clicks=1` to sort by clicks) |
+
+---
+
+## Security
+
+- Passwords are hashed using **Argon2id**.
+- CLI API keys are stored as **SHA-256 hashes** — plaintext keys are shown only once upon generation.
+- Refresh tokens are stored in **`HttpOnly`, `Secure`, `SameSite=Lax`** cookies and validated against the database (`revoked_at IS NULL` and `expires_at > NOW()`).
+- Private link stats return `404 Slug not found` to unauthorized viewers to prevent slug enumeration.
+
+---
+
+## Benchmark
+
+Tested locally against PostgreSQL with the in-memory `sync.RWMutex` cache using [`hey`](https://github.com/rakyll/hey):
 
 ```bash
 hey -n 1000 -c 50 -disable-redirects http://localhost:8080/<slug>
 ```
 
-| Metric | Before Cache (DB) | After Cache (`sync.RWMutex`) |
-| --- | --- | --- |
-| Throughput | ~2,210 req/s | **~9,110 req/s** |
-| Median Latency (p50) | 2.0 ms | **1.3 ms** |
-| p95 Latency | 78.0 ms | **22.1 ms** |
-| Status | 1000/1000 (`302 Found`, 0 errors) | 1000/1000 (`302 Found`, 0 errors) |
+| Metric | Result (`sync.RWMutex` Cache) |
+| --- | --- |
+| Throughput | **~11,125 req/s** |
+| Median Latency (p50) | **1.8 ms** |
+| p95 Latency | **14.8 ms** |
+| Status | 1000/1000 (`200 OK`, 0 errors) |
+
+---
+
+## Contributing
+
+Contributions are welcome!
+
+1. Fork the repository and create a feature branch (`git checkout -b feat/your-feature`).
+2. Keep changes focused and run `go test ./...` before committing.
+3. Open a Pull Request describing what you changed and why.
+
+---
+
+## Roadmap
+
+- [ ] Migrate web frontend to React
+- [ ] Per-IP rate limiting on write/auth endpoints
+- [ ] CLI `zaps history`, `zaps stats`, & auto-copy (`-c`)
+- [ ] Edit & delete links from dashboard and CLI
+- [ ] Link expiration time & max click limits
+- [ ] Password-protected links
+- [ ] Virus & malware URL checker
+- [ ] Region-based click analytics
+- [ ] Change password & account management
+- [ ] Docker multi-stage build & GitHub Actions CI/CD
+
+---
+
+## License
+
+This project is licensed under the MIT License — see [LICENSE](LICENSE) for details.
+
+---
+
+## Author
+
+**Justin Sepvian**
+- Website & Blog: [justinsep.me](https://justinsep.me)
+- GitHub: [@JUSTINS88](https://github.com/JUSTINS88)
