@@ -187,12 +187,12 @@ Tested locally on **Linux (amd64), Intel Core i7-13620H, Go 1.27.3, local Postgr
 hey -n 1000 -c 50 -disable-redirects http://localhost:8080/<slug>
 ```
 
-| Metric | Result (`sync.RWMutex` Cache) |
-| --- | --- |
-| Throughput | **~11,125 req/s** |
-| Median Latency (p50) | **1.8 ms** |
-| p95 Latency | **14.8 ms** |
-| Status | 1000/1000 (`200 OK`, 0 errors) |
+| Metric | Without Cache (DB-only) | With Cache (`sync.RWMutex`) |
+| --- | --- | --- |
+| Throughput | ~1,593 req/s | **~11,125 req/s** (~7×) |
+| Median Latency (p50) | 7.4 ms | **1.8 ms** |
+| p95 Latency | 225.5 ms | **14.8 ms** |
+| Status | 1000/1000 (`200 OK`, 0 errors) | 1000/1000 (`200 OK`, 0 errors) |
 
 ---
 
