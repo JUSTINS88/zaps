@@ -181,7 +181,7 @@ zaps https://example.com -q -S     # print QR code and save <slug>.png
 
 ## Benchmark
 
-Tested locally against PostgreSQL with the in-memory `sync.RWMutex` cache using [`hey`](https://github.com/rakyll/hey):
+Tested locally on **Linux (amd64), Intel Core i7-13620H, Go 1.27.3, local PostgreSQL** with the in-memory `sync.RWMutex` cache using [`hey`](https://github.com/rakyll/hey):
 
 ```bash
 hey -n 1000 -c 50 -disable-redirects http://localhost:8080/<slug>
