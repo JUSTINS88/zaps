@@ -32,11 +32,7 @@ func (s *Service) GetUserIDByAPIKey(ctx context.Context, rawKey string) (uuid.UU
 }
 
 func GenerateAPIKey() string {
-	key := make([]byte, 32)
-	rand.Read(key)
-
-	encodedStr := hex.EncodeToString(key)
-	return "zaps_" + encodedStr
+	return "zaps_" + rand.Text()
 }
 
 func HashAPIKey(key string) string {
