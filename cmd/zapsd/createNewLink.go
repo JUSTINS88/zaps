@@ -1,10 +1,12 @@
 package main
 
 import (
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/JUSTINS88/zaps/internal/link"
 	"github.com/JUSTINS88/zaps/internal/server/middleware"
@@ -12,8 +14,9 @@ import (
 )
 
 type CreateLinkParams struct {
-	OriginalLink string `json:"original_link"`
-	Slug         string `json:"slug"`
+	OriginalLink   string     `json:"original_link"`
+	Slug           string     `json:"slug"`
+	ExpirationTime *time.Time `json:"expiration_time"`
 }
 
 func (app *Application) CreateNewLink(w http.ResponseWriter, r *http.Request) {
@@ -28,7 +31,12 @@ func (app *Application) CreateNewLink(w http.ResponseWriter, r *http.Request) {
 		uid = uuid.NullUUID{UUID: id, Valid: true}
 	}
 
-	createLinkRes, err := app.links.Create(r.Context(), createLink.OriginalLink, createLink.Slug, r.Host, uid)
+	var expTime sql.NullTime
+	if createLink.ExpirationTime != nil {
+		expTime = sql.NullTime{Time: *createLink.ExpirationTime, Valid: true}
+	}
+
+	createLinkRes, err := app.links.Create(r.Context(), createLink.OriginalLink, createLink.Slug, r.Host, uid, expTime)
 	if err != nil {
 		if errors.Is(err, link.ErrInvalidInput) {
 			app.badRequestResponse(w, r, err.Error())

@@ -12,12 +12,13 @@ import (
 )
 
 type Link struct {
-	ID           uuid.UUID
-	OriginalLink string
-	Slug         string
-	Clicks       int32
-	CreatedAt    time.Time
-	UserID       uuid.NullUUID
+	ID             uuid.UUID
+	OriginalLink   string
+	Slug           string
+	Clicks         int32
+	CreatedAt      time.Time
+	UserID         uuid.NullUUID
+	ExpirationTime sql.NullTime
 }
 
 type RefreshToken struct {
