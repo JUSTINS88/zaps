@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	sql2 "database/sql"
 	"log"
 	"log/slog"
@@ -83,6 +84,16 @@ func Serve() {
 		authService:      auth.NewService(queries, logg),
 		analyticsService: analytics.NewService(queries, logg),
 	}
+
+	go func() {
+		ticker := time.NewTicker(24 * time.Hour)
+		defer ticker.Stop()
+		for range ticker.C {
+			if err := queries.DeleteExpiredLink(context.Background()); err != nil {
+				logg.Error("failed to delete expired links", "error", err)
+			}
+		}
+	}()
 
 	srv := &http.Server{
 		Addr:         ":" + app.config.port,

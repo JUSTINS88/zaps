@@ -7,16 +7,22 @@ package store
 
 import (
 	"context"
+	"database/sql"
 )
 
 const getOriginalLinkFromSlug = `-- name: GetOriginalLinkFromSlug :one
-SELECT original_link FROM links
-WHERE slug = $1
+SELECT original_link, expiration_time FROM links
+WHERE slug = $1 AND (expiration_time IS NULL OR expiration_time > NOW())
 `
 
-func (q *Queries) GetOriginalLinkFromSlug(ctx context.Context, slug string) (string, error) {
+type GetOriginalLinkFromSlugRow struct {
+	OriginalLink   string
+	ExpirationTime sql.NullTime
+}
+
+func (q *Queries) GetOriginalLinkFromSlug(ctx context.Context, slug string) (GetOriginalLinkFromSlugRow, error) {
 	row := q.db.QueryRowContext(ctx, getOriginalLinkFromSlug, slug)
-	var original_link string
-	err := row.Scan(&original_link)
-	return original_link, err
+	var i GetOriginalLinkFromSlugRow
+	err := row.Scan(&i.OriginalLink, &i.ExpirationTime)
+	return i, err
 }

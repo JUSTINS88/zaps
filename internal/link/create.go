@@ -2,6 +2,7 @@ package link
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"fmt"
 	"net/url"
@@ -14,7 +15,7 @@ import (
 
 var validSlug = regexp.MustCompile(`^[a-zA-Z0-9_-]{1,50}$`)
 
-func (s *Service) Create(ctx context.Context, originalLink, slug, host string, userID uuid.NullUUID) (string, error) {
+func (s *Service) Create(ctx context.Context, originalLink, slug, host string, userID uuid.NullUUID, expiration_time sql.NullTime) (string, error) {
 	// Checking if original link exist
 	if originalLink == "" {
 		return "", fmt.Errorf("%w: %s", ErrInvalidInput, "original link is required")
@@ -53,10 +54,12 @@ func (s *Service) Create(ctx context.Context, originalLink, slug, host string, u
 
 	// Insert into database
 	createLinkRes, err := s.db.CreateNewLink(ctx, store.CreateNewLinkParams{
-		OriginalLink: originalLink,
-		Slug:         slug,
-		UserID:       userID,
+		OriginalLink:   originalLink,
+		Slug:           slug,
+		UserID:         userID,
+		ExpirationTime: expiration_time,
 	})
+
 	if err != nil {
 		var pqErr *pq.Error
 		if errors.As(err, &pqErr) && pqErr.Code == "23505" {

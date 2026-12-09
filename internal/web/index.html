@@ -445,6 +445,18 @@
                     <span class="slug-prefix">zaps.my.id/</span>
                     <input type="text" name="slug" placeholder="custom (optional)" />
                 </div>
+                <div style="display:flex; align-items:center; gap:0.75rem; margin-top:0.25rem; flex-wrap:wrap;">
+                    <label for="expirationSelect" style="font-size:0.85rem; color:var(--muted);">Expires in:</label>
+                    <select id="expirationSelect" name="expiration" style="background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:0.35rem 0.6rem; font-family:'Inter',sans-serif; font-size:0.85rem; outline:none;">
+                        <option value="">Never</option>
+                        <option value="1">1 hour</option>
+                        <option value="24">24 hours</option>
+                        <option value="168">7 days</option>
+                        <option value="720">30 days</option>
+                        <option value="custom">Custom...</option>
+                    </select>
+                    <input id="customExpInput" type="datetime-local" style="display:none; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:6px; padding:0.3rem 0.6rem; font-family:'Inter',sans-serif; font-size:0.85rem; color-scheme:dark;" />
+                </div>
                 <button type="submit" class="submit" id="submitBtn">zaps</button>
             </form>
             <div class="result-row" id="result"></div>
@@ -691,6 +703,13 @@
             a.click();
         });
 
+        document.getElementById('expirationSelect').addEventListener('change', (e) => {
+            const customInput = document.getElementById('customExpInput');
+            const isCustom = e.target.value === 'custom';
+            customInput.style.display = isCustom ? 'inline-block' : 'none';
+            customInput.required = isCustom;
+        });
+
         document.getElementById('webForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const resBox = document.getElementById('result');
@@ -708,14 +727,24 @@
                     headers['Authorization'] = `Bearer ${token}`;
                 }
 
+                const expVal = form.expiration.value;
+                const payload = {
+                    original_link: form.url.value.trim(),
+                    slug: form.slug.value.trim()
+                };
+                if (expVal === 'custom') {
+                    const customDate = document.getElementById('customExpInput').value;
+                    if (customDate) {
+                        payload.expiration_time = new Date(customDate).toISOString();
+                    }
+                } else if (expVal) {
+                    payload.expiration_time = new Date(Date.now() + Number(expVal) * 3600 * 1000).toISOString();
+                }
+
                 const res = await fetch('/api/links', {
                     method: 'POST',
                     headers,
-                    body: JSON.stringify({
-                        original_link: form.url.value.trim(),
-                        slug: form.slug.value.trim(),
-                        machine_key: generateWebKey()
-                    })
+                    body: JSON.stringify(payload)
                 });
 
                 if (res.status === 401 && token) {

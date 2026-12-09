@@ -7,7 +7,9 @@ import (
 	"log"
 	"os"
 	"path"
+	"strconv"
 	"strings"
+	"time"
 
 	"github.com/skip2/go-qrcode"
 	"github.com/spf13/pflag"
@@ -82,16 +84,27 @@ func run(ctx context.Context) error {
 	fmt.Printf("Welcome To ZAPS. This version is %s\n", version)
 
 	slug := pflag.StringP("slug", "s", "", "Custom slug for your shorten link")
+	expire := pflag.StringP("expire", "e", "", "Expiration duration (e.g. 1h, 24h, 7d)")
 	qr := pflag.BoolP("qr", "q", false, "Generate a QR Code for the shorten link")
 	saveQR := pflag.BoolP("save", "S", false, "Save the QR Code to a file")
 	pflag.Parse()
 
 	originalLink := pflag.Arg(0)
 	if originalLink == "" {
-		return fmt.Errorf("usage: zaps <url> [-s slug] [-q] [-S] | zaps <login|register|config>")
+		return fmt.Errorf("usage: zaps <url> [-s slug] [-e 1h|7d] [-q] [-S] | zaps <login|register|config>")
 	}
 
-	shURL, err := sendLinkToCreateLink(originalLink, *slug)
+	var expirationTime *time.Time
+	if *expire != "" {
+		dur, err := parseExpireDuration(*expire)
+		if err != nil {
+			return err
+		}
+		t := time.Now().Add(dur)
+		expirationTime = &t
+	}
+
+	shURL, err := sendLinkToCreateLink(originalLink, *slug, expirationTime)
 	if err != nil {
 		return err
 	}
@@ -117,4 +130,19 @@ func run(ctx context.Context) error {
 		}
 	}
 	return nil
+}
+
+func parseExpireDuration(val string) (time.Duration, error) {
+	if strings.HasSuffix(val, "d") {
+		days, err := strconv.Atoi(strings.TrimSuffix(val, "d"))
+		if err != nil || days <= 0 {
+			return 0, fmt.Errorf("invalid expiration duration: %s", val)
+		}
+		return time.Duration(days) * 24 * time.Hour, nil
+	}
+	dur, err := time.ParseDuration(val)
+	if err != nil || dur <= 0 {
+		return 0, fmt.Errorf("invalid expiration duration: %s (e.g. 1h, 24h, 7d)", val)
+	}
+	return dur, nil
 }

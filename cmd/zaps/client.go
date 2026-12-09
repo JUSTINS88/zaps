@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"time"
 )
 
 const defaultBaseURL = "https://zaps.my.id"
@@ -61,13 +62,15 @@ func SaveAPIKey(apiKey string) error {
 	return os.WriteFile(path, data, 0600)
 }
 
-func sendLinkToCreateLink(originalLink, slug string) (string, error) {
+func sendLinkToCreateLink(originalLink, slug string, expirationTime *time.Time) (string, error) {
 	payload, err := json.Marshal(struct {
-		OriginalLink string `json:"original_link"`
-		Slug         string `json:"slug"`
+		OriginalLink   string     `json:"original_link"`
+		Slug           string     `json:"slug"`
+		ExpirationTime *time.Time `json:"expiration_time,omitempty"`
 	}{
-		OriginalLink: originalLink,
-		Slug:         slug,
+		OriginalLink:   originalLink,
+		Slug:           slug,
+		ExpirationTime: expirationTime,
 	})
 	if err != nil {
 		return "", err

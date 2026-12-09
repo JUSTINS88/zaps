@@ -15,7 +15,7 @@ func (s *Service) GetOriginalLink(ctx context.Context, slug string) (string, err
 	}
 
 	// Not found in cache, search in DB
-	originalLink, err := s.db.GetOriginalLinkFromSlug(ctx, slug)
+	link, err := s.db.GetOriginalLinkFromSlug(ctx, slug)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return "", fmt.Errorf("%w: %s", ErrLinkNotFound, slug)
@@ -26,6 +26,6 @@ func (s *Service) GetOriginalLink(ctx context.Context, slug string) (string, err
 	go s.trackClicks(slug)
 
 	// Set cache after found in DB
-	s.cache.Set(slug, originalLink)
-	return originalLink, nil
+	s.cache.Set(slug, link.OriginalLink, link.ExpirationTime)
+	return link.OriginalLink, nil
 }
