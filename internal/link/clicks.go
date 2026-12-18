@@ -17,7 +17,7 @@ func (s *Service) increaseClick(ctx context.Context, slug string) error {
 	return nil
 }
 
-func (s *Service) trackClicks(slug string) {
+func (s *Service) TrackClicks(slug string) {
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 

@@ -150,10 +150,16 @@
         <div class="dest-box">{{.OriginalLink}}</div>
 
         <div class="actions">
-            <a href="{{.OriginalLink}}" class="btn-primary" rel="noopener noreferrer">continue to link →</a>
+            <a href="{{.OriginalLink}}" id="continue-btn" class="btn-primary" rel="noopener noreferrer">continue to link →</a>
             <a href="/" class="btn-secondary">← back</a>
         </div>
     </main>
+
+    <script>
+        document.getElementById('continue-btn').addEventListener('click', function () {
+            fetch('/api/links/{{.Slug}}/continue', { keepalive: true });
+        });
+    </script>
 </body>
 </html>
 
