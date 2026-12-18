@@ -10,7 +10,6 @@ import (
 func (s *Service) GetOriginalLink(ctx context.Context, slug string) (string, error) {
 	// Check in cache
 	if originalLink, ok := s.cache.Get(slug); ok {
-		go s.trackClicks(slug)
 		return originalLink, nil
 	}
 
@@ -22,8 +21,6 @@ func (s *Service) GetOriginalLink(ctx context.Context, slug string) (string, err
 		}
 		return "", err
 	}
-
-	go s.trackClicks(slug)
 
 	// Set cache after found in DB
 	s.cache.Set(slug, link.OriginalLink, link.ExpirationTime)

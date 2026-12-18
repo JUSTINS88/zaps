@@ -32,6 +32,7 @@ func (app *Application) Routes() http.Handler {
 	mux.Handle("POST /api/links", optionalAuth(http.HandlerFunc(app.CreateNewLink)))
 	mux.Handle("GET /api/links/{slug}/stats", optionalAuth(http.HandlerFunc(app.GetLinksStats)))
 	mux.HandleFunc("GET /api/links/count", app.GetLinksCount)
+	mux.HandleFunc("GET /api/links/{slug}/continue", app.IncrementClick)
 	mux.HandleFunc("GET /{slug}", app.GetLink)
 	mux.HandleFunc("POST /register", app.RegisterHandler)
 	mux.HandleFunc("POST /login", app.LoginHandler)
