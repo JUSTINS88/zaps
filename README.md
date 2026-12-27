@@ -84,6 +84,8 @@ flowchart LR
 │   │   └── middleware/ # Auth middleware (X-API-Key & Bearer JWT)
 │   ├── store/          # Generated sqlc database code
 │   └── web/            # Embedded HTML pages and SVG assets
+├── .env.example
+├── docker-compose.yml  # Local PostgreSQL (Docker) setup
 └── sqlc.yaml
 ```
 
@@ -94,7 +96,7 @@ flowchart LR
 ### Prerequisites
 
 - Go 1.24+
-- PostgreSQL
+- PostgreSQL — **or** Docker & Docker Compose (recommended for local development)
 - `goose` (for running migrations)
 
 ### Install CLI
@@ -110,14 +112,37 @@ go install github.com/JUSTINS88/zaps/cmd/zaps@latest
    git clone https://github.com/JUSTINS88/zaps.git
    cd zaps
    ```
-2. Run database migrations:
+2. Start PostgreSQL using Docker (skip this if you already have a local PostgreSQL instance):
    ```bash
-   goose -dir db/migrations postgres "$DB_URL" up
+   docker compose up -d
    ```
-3. Start the server:
+   This starts a PostgreSQL 17 container (`zapsDB`) on port `5432` with database `zaps` and credentials `postgres` / `postgres`. Data is persisted in `./database/postgres-data` (gitignored).
+3. Create your `.env` file from `.env.example`:
+   ```bash
+   cp .env.example .env
+   ```
+   Set `DB_URL` and generate a `JWT_SECRET_KEY`:
+   ```bash
+   openssl rand -hex 32
+   ```
+   ```env
+   DB_URL=postgres://postgres:postgres@localhost:5432/zaps?sslmode=disable
+   PORT=8080
+   JWT_SECRET_KEY=<generated-secret>
+   ```
+4. Run database migrations:
+   ```bash
+   goose -dir db/migrations postgres "postgres://postgres:postgres@localhost:5432/zaps?sslmode=disable" up
+   ```
+5. Start the server:
    ```bash
    go run ./cmd/zapsd
    ```
+
+To stop the database container later:
+```bash
+docker compose down
+```
 
 ### CLI Usage
 
@@ -143,7 +168,8 @@ zaps https://example.com -q -S     # print QR code and save <slug>.png
 | Variable | Description |
 | --- | --- |
 | `DB_URL` | PostgreSQL connection string |
-| `JWT_SECRET` | Secret key for signing JWT access tokens |
+| `PORT` | HTTP server port (default: `8080`) |
+| `JWT_SECRET_KEY` | Secret key for signing JWT access tokens |
 
 ### CLI (Environment / `~/.zaps.json`)
 
